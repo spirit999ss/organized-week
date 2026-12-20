@@ -1,0 +1,25 @@
+:root {
+  --ifm-color-primary: #2a6f5b;
+  --ifm-color-primary-dark: #266451;
+  --ifm-color-primary-darker: #245f4d;
+  --ifm-color-primary-darkest: #1e4e40;
+  --ifm-color-primary-light: #2e7a64;
+  --ifm-color-primary-lighter: #308068;
+  --ifm-color-primary-lightest: #3a9a7f;
+  --ifm-code-font-size: 92%;
+  --ifm-table-cell-padding: 0.5rem 0.75rem;
+}
+[data-theme='dark'] {
+  --ifm-color-primary: #5fcfae;
+  --ifm-color-primary-dark: #45c6a2;
+  --ifm-color-primary-darker: #3ac19b;
+  --ifm-color-primary-darkest: #2fa081;
+  --ifm-color-primary-light: #79d7ba;
+  --ifm-color-primary-lighter: #85dabf;
+  --ifm-color-primary-lightest: #a6e5d0;
+}
+/* The documents are wide: allow a larger content column and scroll wide tables */
+.container { --ifm-container-width-xl: 1480px; }
+.markdown table { display: block; overflow-x: auto; width: 100%; }
+.markdown table th, .markdown table td { vertical-align: top; }
+.markdown h2 { margin-top: 2.5rem; }
