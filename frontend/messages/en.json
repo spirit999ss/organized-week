@@ -1,0 +1,10 @@
+﻿{
+  "app": {
+    "name": "Organized Week",
+    "tagline": "Organize your life. Achieve your goals."
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong"
+  }
+}
