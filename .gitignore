@@ -1,8 +1,13 @@
+
 # Dependencies
 node_modules/
 
-# Build
+# Build outputs
 build/
+dist/
+.next/
+out/
+coverage/
 
 # Docusaurus
 .docusaurus/
@@ -11,8 +16,11 @@ build/
 # Environment variables
 .env
 .env.*
+!.env.example
+!.env.local.example
 
 # Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
@@ -21,6 +29,12 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# IDE
+# IDE and editors
 .vscode/
 .idea/
+
+# Database files
+*.db
+*.db-journal
+
+*.tsbuildinfo
