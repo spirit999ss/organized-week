@@ -11,6 +11,7 @@ model User {
   id                       String    @id @default(uuid()) @db.Uuid
   email                    String    @unique @db.VarChar(255)
   passwordHash             String?   @map("password_hash") @db.VarChar(255)
+
   firstName                String    @map("first_name") @db.VarChar(100)
   lastName                 String    @map("last_name") @db.VarChar(100)
   profilePictureImageId    String?   @map("profile_picture_image_id") @db.Uuid
@@ -33,6 +34,7 @@ model User {
   sessions                Session[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
+    auditLogs               AuditLog[]
 
   @@index([status], name: "ix_users_status")
   @@map("users")
@@ -87,10 +89,19 @@ model PasswordResetToken {
 
   @@index([userId], name: "ix_password_reset_tokens_user_id")
   @@map("password_reset_tokens")
+}model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String   @db.VarChar(100)
+  ipAddress String?  @map("ip_address") @db.Inet
+  userAgent String?  @map("user_agent") @db.Text
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId], name: "ix_audit_logs_user_id")
+  @@index([action], name: "ix_audit_logs_action")
+  @@index([createdAt], name: "ix_audit_logs_created_at")
+  @@map("audit_logs")
 }
-
-
-
-
-
-
