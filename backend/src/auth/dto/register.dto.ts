@@ -1,4 +1,4 @@
-﻿import { IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
+﻿import { IsOptional, IsEmail, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterDto {
   @IsString()
@@ -22,4 +22,8 @@ export class RegisterDto {
   @Matches(/[a-z]/, { message: 'password must contain a lowercase letter' })
   @Matches(/[0-9]/, { message: 'password must contain a digit' })
   password!: string;
+
+  @IsOptional()
+  @IsString()
+  captchaToken?: string;
 }

@@ -12,6 +12,7 @@ import { NotificationService } from '../shared/notifications/notification.servic
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { PasswordService } from '../shared/security/password.service';
 import { TokenService } from '../shared/security/token.service';
+import { TurnstileService } from '../shared/security/turnstile.service';
 import type { LoginDto } from './dto/login.dto';
 import type { RegisterDto } from './dto/register.dto';
 import { toSessionDto, type SessionDto } from './dto/session.dto';
@@ -59,9 +60,11 @@ export class AuthService {
     private readonly emailService: EmailService,
     private readonly auditService: AuditService,
     private readonly notificationService: NotificationService,
+    private readonly turnstileService: TurnstileService,
   ) {}
 
   async register(dto: RegisterDto, ctx: AuthContext): Promise<AuthResultUser> {
+    await this.turnstileService.verifyOrThrow(dto.captchaToken, ctx.ipAddress);
     const email = dto.email.trim().toLowerCase();
 
     const existing = await this.prisma.user.findUnique({ where: { email } });
@@ -168,6 +171,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto, ctx: AuthContext): Promise<LoginResult> {
+    await this.turnstileService.verifyOrThrow(dto.captchaToken, ctx.ipAddress);
     const email = dto.email.trim().toLowerCase();
     const now = new Date();
 

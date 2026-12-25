@@ -10,6 +10,7 @@ import { NotificationService } from '../shared/notifications/notification.servic
 import { PrismaService } from '../shared/prisma/prisma.service';
 import { PasswordService } from '../shared/security/password.service';
 import { TokenService } from '../shared/security/token.service';
+import { TurnstileService } from '../shared/security/turnstile.service';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
@@ -51,6 +52,7 @@ describe('AuthService', () => {
   };
   let auditService: { log: jest.Mock };
   let notificationService: { create: jest.Mock };
+  let turnstileService: { verifyOrThrow: jest.Mock };
 
   const ctx = { ipAddress: '127.0.0.1', userAgent: 'jest' };
   const baseUser = {
@@ -94,6 +96,9 @@ describe('AuthService', () => {
   });
 
   beforeEach(() => {
+    turnstileService = {
+      verifyOrThrow: jest.fn().mockResolvedValue(undefined),
+    };
     prisma = {
       user: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
       session: {
@@ -151,6 +156,7 @@ describe('AuthService', () => {
       emailService as unknown as EmailService,
       auditService as unknown as AuditService,
       notificationService as unknown as NotificationService,
+      turnstileService as unknown as TurnstileService,
     );
   });
 
@@ -525,6 +531,17 @@ describe('AuthService', () => {
       await expect(service.disconnectSession('user-id', 's1', ctx)).rejects.toBeInstanceOf(
         BadRequestException,
       );
+    });
+  });
+
+  describe('turnstile', () => {
+    it('rejects login when turnstile verification fails', async () => {
+      turnstileService.verifyOrThrow.mockRejectedValueOnce(
+        new BadRequestException({ code: 'CAPTCHA_REQUIRED' }),
+      );
+      await expect(
+        service.login({ email: 'ana@example.com', password: 'Passw0rd!' }, ctx),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 });

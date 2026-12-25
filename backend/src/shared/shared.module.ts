@@ -6,6 +6,7 @@ import { SessionCookieService } from './http/session-cookie.service';
 import { NotificationService } from './notifications/notification.service';
 import { PasswordService } from './security/password.service';
 import { TokenService } from './security/token.service';
+import { TurnstileService } from './security/turnstile.service';
 
 @Global()
 @Module({
@@ -17,6 +18,7 @@ import { TokenService } from './security/token.service';
     AuditService,
     AuthGuard,
     NotificationService,
+    TurnstileService,
   ],
   exports: [
     PasswordService,
@@ -26,6 +28,7 @@ import { TokenService } from './security/token.service';
     AuditService,
     AuthGuard,
     NotificationService,
+    TurnstileService,
   ],
 })
 export class SharedModule {}
