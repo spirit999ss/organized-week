@@ -5,19 +5,23 @@
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { createHash } from 'node:crypto';
+
 import { AuditService } from '../shared/audit/audit.service';
 import { EmailService } from '../shared/email/email.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { PasswordService } from '../shared/security/password.service';
-import { TokenService } from '../shared/security/token.service';
 import type { LoginDto } from './dto/login.dto';
+import { NotificationService } from '../shared/notifications/notification.service';
+import { PasswordService } from '../shared/security/password.service';
+import { PrismaService } from '../shared/prisma/prisma.service';
 import type { RegisterDto } from './dto/register.dto';
+import { TokenService } from '../shared/security/token.service';
+import { createHash } from 'node:crypto';
 
 const VERIFICATION_TOKEN_TTL_MS = 15 * 60 * 1000;
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 const LOGIN_RESTRICTION_MS = 15 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 10;
 const DEFAULT_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const PASSWORD_POLICY = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/;
 
 export interface AuthContext {
   ipAddress?: string | null;
@@ -43,6 +47,7 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly emailService: EmailService,
     private readonly auditService: AuditService,
+    private readonly notificationService: NotificationService,
   ) {}
 
   async register(dto: RegisterDto, ctx: AuthContext): Promise<AuthResultUser> {
@@ -131,7 +136,6 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({ where: { email } });
 
     if (!user || user.status !== 'UNVERIFIED') {
-      // Do not leak account existence or state.
       return { sent: true };
     }
 
@@ -281,6 +285,182 @@ export class AuthService {
     });
   }
 
+  async forgotPassword(emailRaw: string, ctx: AuthContext): Promise<{ sent: true }> {
+    const email = emailRaw.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
+
+    if (!user || user.status !== 'ACTIVE' || !user.passwordHash) {
+      return { sent: true };
+    }
+
+    await this.prisma.passwordResetToken.updateMany({
+      where: { userId: user.id, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+
+    const rawToken = this.tokenService.generateOpaqueToken();
+    const tokenHash = this.tokenService.hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+
+    await this.prisma.passwordResetToken.create({
+      data: { userId: user.id, tokenHash, expiresAt },
+    });
+
+    await this.emailService.sendPasswordResetEmail({
+      to: user.email,
+      firstName: user.firstName,
+      token: rawToken,
+      language: user.languagePreference,
+    });
+
+    await this.auditService.log({
+      userId: user.id,
+      action: 'PASSWORD_RESET_REQUESTED',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+    });
+
+    return { sent: true };
+  }
+
+  async resetPassword(
+    rawToken: string,
+    newPassword: string,
+    ctx: AuthContext,
+  ): Promise<{ reset: true }> {
+    this.assertPasswordPolicy(newPassword);
+
+    const tokenHash = this.tokenService.hashToken(rawToken);
+    const record = await this.prisma.passwordResetToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (!record || record.usedAt) {
+      throw new BadRequestException({
+        code: 'INVALID_RESET_TOKEN',
+        message: 'Reset link is invalid or has already been used',
+      });
+    }
+
+    if (record.expiresAt <= new Date()) {
+      throw new BadRequestException({
+        code: 'RESET_TOKEN_EXPIRED',
+        message: 'Reset link has expired',
+      });
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: record.userId },
+    });
+    if (!user) {
+      throw new BadRequestException({
+        code: 'INVALID_RESET_TOKEN',
+        message: 'Reset link is invalid or has already been used',
+      });
+    }
+
+    const passwordHash = await this.passwordService.hash(newPassword);
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.passwordResetToken.update({
+        where: { id: record.id },
+        data: { usedAt: now },
+      }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash },
+      }),
+      this.prisma.session.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: now, revokedReason: 'PASSWORD_RESET' },
+      }),
+    ]);
+
+    await this.notificationService.create({
+      userId: user.id,
+      type: 'SECURITY_PASSWORD_RESET',
+      title: 'Your password was reset',
+      message: 'If you did not perform this action, reset your password immediately.',
+    });
+
+    await this.emailService.sendSecurityAlertEmail({
+      to: user.email,
+      firstName: user.firstName,
+      event: 'PASSWORD_RESET',
+      language: user.languagePreference,
+    });
+
+    await this.auditService.log({
+      userId: user.id,
+      action: 'PASSWORD_RESET_COMPLETED',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+    });
+
+    return { reset: true };
+  }
+
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    ctx: AuthContext,
+  ): Promise<void> {
+    this.assertPasswordPolicy(newPassword);
+
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user || !user.passwordHash) {
+      throw new UnauthorizedException({
+        code: 'AUTH_INVALID',
+        message: 'Invalid account',
+      });
+    }
+
+    const currentOk = await this.passwordService.verify(user.passwordHash, currentPassword);
+    if (!currentOk) {
+      throw new BadRequestException({
+        code: 'CURRENT_PASSWORD_INVALID',
+        message: 'Current password is incorrect',
+      });
+    }
+
+    const passwordHash = await this.passwordService.hash(newPassword);
+    const now = new Date();
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: { passwordHash },
+      }),
+      this.prisma.session.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: now, revokedReason: 'PASSWORD_CHANGED' },
+      }),
+    ]);
+
+    await this.notificationService.create({
+      userId: user.id,
+      type: 'SECURITY_PASSWORD_CHANGED',
+      title: 'Your password was changed',
+      message: 'If you did not perform this action, reset your password immediately.',
+    });
+
+    await this.emailService.sendSecurityAlertEmail({
+      to: user.email,
+      firstName: user.firstName,
+      event: 'PASSWORD_CHANGED',
+      language: user.languagePreference,
+    });
+
+    await this.auditService.log({
+      userId: user.id,
+      action: 'PASSWORD_CHANGED',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+    });
+  }
+
   private async issueVerificationToken(
     userId: string,
     email: string,
@@ -307,6 +487,16 @@ export class AuthService {
     const ua = ctx.userAgent ?? 'unknown';
     const ip = ctx.ipAddress ?? 'unknown';
     return createHash('sha256').update(`${ua}|${ip}`).digest('hex');
+  }
+
+  private assertPasswordPolicy(password: string): void {
+    if (!PASSWORD_POLICY.test(password)) {
+      throw new BadRequestException({
+        code: 'VALIDATION_ERROR',
+        message:
+          'Password must be at least 8 characters and contain an uppercase letter, a lowercase letter, and a digit',
+      });
+    }
   }
 
   private toAuthResultUser(user: {

@@ -4,15 +4,19 @@
   ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
+
 import { AuditService } from '../shared/audit/audit.service';
-import { EmailService } from '../shared/email/email.service';
-import { PrismaService } from '../shared/prisma/prisma.service';
-import { PasswordService } from '../shared/security/password.service';
-import { TokenService } from '../shared/security/token.service';
 import { AuthService } from './auth.service';
+import { EmailService } from '../shared/email/email.service';
+import { NotificationService } from '../shared/notifications/notification.service';
+import { PasswordService } from '../shared/security/password.service';
+import { PrismaService } from '../shared/prisma/prisma.service';
+import { TokenService } from '../shared/security/token.service';
 
 describe('AuthService', () => {
   let service: AuthService;
+  let notificationService: { create: jest.Mock };
+
   let prisma: {
     user: {
       findUnique: jest.Mock;
@@ -31,12 +35,14 @@ describe('AuthService', () => {
     };
     $transaction: jest.Mock;
   };
+
   let passwordService: { hash: jest.Mock; verify: jest.Mock };
   let tokenService: { generateOpaqueToken: jest.Mock; hashToken: jest.Mock };
   let emailService: { sendVerificationEmail: jest.Mock };
   let auditService: { log: jest.Mock };
 
   const ctx = { ipAddress: '127.0.0.1', userAgent: 'jest' };
+
   const baseUser = {
     id: 'user-id',
     email: 'ana@example.com',
@@ -80,19 +86,27 @@ describe('AuthService', () => {
       },
       $transaction: jest.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
     };
+
     passwordService = {
       hash: jest.fn().mockResolvedValue('hashed'),
       verify: jest.fn(),
     };
+
     tokenService = {
       generateOpaqueToken: jest.fn().mockReturnValue('raw-token'),
       hashToken: jest.fn((t: string) => `hash-${t}`),
     };
+
     emailService = {
       sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
     };
+
     auditService = {
       log: jest.fn().mockResolvedValue(undefined),
+    };
+
+    notificationService = {
+      create: jest.fn().mockResolvedValue(undefined),
     };
 
     service = new AuthService(
@@ -101,6 +115,7 @@ describe('AuthService', () => {
       tokenService as unknown as TokenService,
       emailService as unknown as EmailService,
       auditService as unknown as AuditService,
+      notificationService as unknown as NotificationService,
     );
   });
 
