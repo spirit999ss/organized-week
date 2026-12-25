@@ -4,28 +4,24 @@
   ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
-
 import { AuditService } from '../shared/audit/audit.service';
-import { AuthService } from './auth.service';
 import { EmailService } from '../shared/email/email.service';
 import { NotificationService } from '../shared/notifications/notification.service';
-import { PasswordService } from '../shared/security/password.service';
 import { PrismaService } from '../shared/prisma/prisma.service';
+import { PasswordService } from '../shared/security/password.service';
 import { TokenService } from '../shared/security/token.service';
+import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
   let service: AuthService;
-  let notificationService: { create: jest.Mock };
-
   let prisma: {
-    user: {
-      findUnique: jest.Mock;
-      create: jest.Mock;
-      update: jest.Mock;
-    };
+    user: { findUnique: jest.Mock; create: jest.Mock; update: jest.Mock };
     session: {
       create: jest.Mock;
       update: jest.Mock;
+      findMany: jest.Mock;
+      findUnique: jest.Mock;
+      updateMany: jest.Mock;
     };
     emailVerificationToken: {
       findUnique: jest.Mock;
@@ -33,16 +29,30 @@ describe('AuthService', () => {
       update: jest.Mock;
       updateMany: jest.Mock;
     };
+    passwordResetToken: {
+      findUnique: jest.Mock;
+      create: jest.Mock;
+      update: jest.Mock;
+      updateMany: jest.Mock;
+    };
+    loginAttemptToken: {
+      create: jest.Mock;
+      findUnique: jest.Mock;
+      update: jest.Mock;
+    };
     $transaction: jest.Mock;
   };
-
   let passwordService: { hash: jest.Mock; verify: jest.Mock };
   let tokenService: { generateOpaqueToken: jest.Mock; hashToken: jest.Mock };
-  let emailService: { sendVerificationEmail: jest.Mock };
+  let emailService: {
+    sendVerificationEmail: jest.Mock;
+    sendPasswordResetEmail: jest.Mock;
+    sendSecurityAlertEmail: jest.Mock;
+  };
   let auditService: { log: jest.Mock };
+  let notificationService: { create: jest.Mock };
 
   const ctx = { ipAddress: '127.0.0.1', userAgent: 'jest' };
-
   const baseUser = {
     id: 'user-id',
     email: 'ana@example.com',
@@ -66,17 +76,32 @@ describe('AuthService', () => {
     updatedAt: new Date(),
     lastLoginAt: null,
   };
+  const activeUser = {
+    ...baseUser,
+    status: 'ACTIVE',
+    emailVerifiedAt: new Date(),
+  };
+  const sessionFixture = (id: string) => ({
+    id,
+    deviceName: 'Chrome',
+    deviceType: 'desktop',
+    userAgent: 'jest-ua',
+    ipAddress: '127.0.0.1',
+    rememberMe: false,
+    createdAt: new Date(),
+    lastActivityAt: new Date(),
+    expiresAt: new Date(Date.now() + 60_000),
+  });
 
   beforeEach(() => {
     prisma = {
-      user: {
-        findUnique: jest.fn(),
-        create: jest.fn(),
-        update: jest.fn(),
-      },
+      user: { findUnique: jest.fn(), create: jest.fn(), update: jest.fn() },
       session: {
         create: jest.fn(),
         update: jest.fn(),
+        findMany: jest.fn(),
+        findUnique: jest.fn(),
+        updateMany: jest.fn(),
       },
       emailVerificationToken: {
         findUnique: jest.fn(),
@@ -84,27 +109,37 @@ describe('AuthService', () => {
         update: jest.fn(),
         updateMany: jest.fn(),
       },
+      passwordResetToken: {
+        findUnique: jest.fn(),
+        create: jest.fn(),
+        update: jest.fn(),
+        updateMany: jest.fn(),
+      },
+      loginAttemptToken: {
+        create: jest.fn(),
+        findUnique: jest.fn(),
+        update: jest.fn(),
+      },
       $transaction: jest.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
     };
+    prisma.session.findMany.mockResolvedValue([]);
 
     passwordService = {
       hash: jest.fn().mockResolvedValue('hashed'),
       verify: jest.fn(),
     };
-
     tokenService = {
       generateOpaqueToken: jest.fn().mockReturnValue('raw-token'),
       hashToken: jest.fn((t: string) => `hash-${t}`),
     };
-
     emailService = {
       sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
+      sendPasswordResetEmail: jest.fn().mockResolvedValue(undefined),
+      sendSecurityAlertEmail: jest.fn().mockResolvedValue(undefined),
     };
-
     auditService = {
       log: jest.fn().mockResolvedValue(undefined),
     };
-
     notificationService = {
       create: jest.fn().mockResolvedValue(undefined),
     };
@@ -212,11 +247,6 @@ describe('AuthService', () => {
 
   describe('login', () => {
     it('creates session and resets failures on valid credentials', async () => {
-      const activeUser = {
-        ...baseUser,
-        status: 'ACTIVE',
-        emailVerifiedAt: new Date(),
-      };
       prisma.user.findUnique.mockResolvedValue(activeUser);
       passwordService.verify.mockResolvedValue(true);
       prisma.session.create.mockResolvedValue({});
@@ -224,7 +254,10 @@ describe('AuthService', () => {
 
       const result = await service.login({ email: 'ana@example.com', password: 'Passw0rd!' }, ctx);
 
-      expect(result.token).toBe('raw-token');
+      expect(result.status).toBe('ok');
+      if (result.status === 'ok') {
+        expect(result.token).toBe('raw-token');
+      }
       expect(prisma.session.create).toHaveBeenCalled();
       expect(auditService.log).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'USER_LOGGED_IN' }),
@@ -291,6 +324,62 @@ describe('AuthService', () => {
         service.login({ email: 'ana@example.com', password: 'Passw0rd!' }, ctx),
       ).rejects.toBeInstanceOf(ForbiddenException);
     });
+
+    it('returns device_limit when 3 active sessions exist', async () => {
+      prisma.user.findUnique.mockResolvedValue(activeUser);
+      passwordService.verify.mockResolvedValue(true);
+      prisma.session.findMany.mockResolvedValue([
+        sessionFixture('s1'),
+        sessionFixture('s2'),
+        sessionFixture('s3'),
+      ]);
+      prisma.loginAttemptToken.create.mockResolvedValue({});
+
+      const result = await service.login({ email: 'ana@example.com', password: 'Passw0rd!' }, ctx);
+
+      expect(result.status).toBe('device_limit');
+      if (result.status === 'device_limit') {
+        expect(result.loginAttemptToken).toBe('raw-token');
+        expect(result.activeSessions).toHaveLength(3);
+      }
+      expect(prisma.loginAttemptToken.create).toHaveBeenCalled();
+      expect(prisma.session.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('completeDeviceLimitLogin', () => {
+    it('revokes selected session and creates a new one', async () => {
+      prisma.loginAttemptToken.findUnique.mockResolvedValue({
+        id: 'att-1',
+        userId: 'user-id',
+        usedAt: null,
+        rememberMe: false,
+        expiresAt: new Date(Date.now() + 60_000),
+      });
+      prisma.session.findUnique.mockResolvedValue({
+        id: 'old-session',
+        userId: 'user-id',
+        revokedAt: null,
+      });
+      prisma.user.findUnique.mockResolvedValue(activeUser);
+      prisma.loginAttemptToken.update.mockResolvedValue({});
+      prisma.session.update.mockResolvedValue({});
+      prisma.session.create.mockResolvedValue({});
+      prisma.user.update.mockResolvedValue(activeUser);
+
+      const result = await service.completeDeviceLimitLogin('attempt-token', 'old-session', ctx);
+
+      expect(result.token).toBe('raw-token');
+      expect(prisma.session.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'old-session' },
+          data: expect.objectContaining({
+            revokedReason: 'DEVICE_LIMIT_REPLACED',
+          }),
+        }),
+      );
+      expect(prisma.session.create).toHaveBeenCalled();
+    });
   });
 
   describe('logout', () => {
@@ -305,6 +394,136 @@ describe('AuthService', () => {
       });
       expect(auditService.log).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'USER_LOGGED_OUT' }),
+      );
+    });
+  });
+
+  describe('forgotPassword', () => {
+    it('issues a reset token and sends email for ACTIVE user', async () => {
+      prisma.user.findUnique.mockResolvedValue(activeUser);
+      prisma.passwordResetToken.updateMany.mockResolvedValue({});
+      prisma.passwordResetToken.create.mockResolvedValue({});
+
+      const result = await service.forgotPassword('ana@example.com', ctx);
+
+      expect(result).toEqual({ sent: true });
+      expect(prisma.passwordResetToken.create).toHaveBeenCalled();
+      expect(emailService.sendPasswordResetEmail).toHaveBeenCalled();
+      expect(auditService.log).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'PASSWORD_RESET_REQUESTED' }),
+      );
+    });
+
+    it('is silent for unknown email', async () => {
+      prisma.user.findUnique.mockResolvedValue(null);
+
+      const result = await service.forgotPassword('nobody@example.com', ctx);
+
+      expect(result).toEqual({ sent: true });
+      expect(prisma.passwordResetToken.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('resetPassword', () => {
+    it('updates password, revokes sessions and notifies', async () => {
+      prisma.passwordResetToken.findUnique.mockResolvedValue({
+        id: 'reset-1',
+        userId: 'user-id',
+        usedAt: null,
+        expiresAt: new Date(Date.now() + 60_000),
+      });
+      prisma.user.findUnique.mockResolvedValue(activeUser);
+      prisma.passwordResetToken.update.mockResolvedValue({});
+      prisma.user.update.mockResolvedValue(activeUser);
+      prisma.session.updateMany.mockResolvedValue({ count: 1 });
+
+      const result = await service.resetPassword('reset-token', 'NewPassw0rd!', ctx);
+
+      expect(result).toEqual({ reset: true });
+      expect(passwordService.hash).toHaveBeenCalledWith('NewPassw0rd!');
+      expect(prisma.session.updateMany).toHaveBeenCalled();
+      expect(notificationService.create).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SECURITY_PASSWORD_RESET' }),
+      );
+    });
+
+    it('rejects weak password', async () => {
+      await expect(service.resetPassword('t', 'weak', ctx)).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+  });
+
+  describe('changePassword', () => {
+    it('verifies current password and revokes sessions', async () => {
+      prisma.user.findUnique.mockResolvedValue(activeUser);
+      passwordService.verify.mockResolvedValue(true);
+      prisma.user.update.mockResolvedValue(activeUser);
+      prisma.session.updateMany.mockResolvedValue({ count: 2 });
+
+      await service.changePassword('user-id', 'Passw0rd!', 'NewPassw0rd!', ctx);
+
+      expect(passwordService.verify).toHaveBeenCalledWith('hashed', 'Passw0rd!');
+      expect(prisma.session.updateMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ revokedReason: 'PASSWORD_CHANGED' }),
+        }),
+      );
+      expect(notificationService.create).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'SECURITY_PASSWORD_CHANGED' }),
+      );
+    });
+
+    it('rejects incorrect current password', async () => {
+      prisma.user.findUnique.mockResolvedValue(activeUser);
+      passwordService.verify.mockResolvedValue(false);
+
+      await expect(
+        service.changePassword('user-id', 'wrong', 'NewPassw0rd!', ctx),
+      ).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  describe('listSessions', () => {
+    it('maps sessions and marks the current one', async () => {
+      prisma.session.findMany.mockResolvedValue([sessionFixture('s1'), sessionFixture('s2')]);
+
+      const result = await service.listSessions('user-id', 's2');
+
+      expect(result).toHaveLength(2);
+      expect(result.find((s) => s.id === 's2')?.isCurrent).toBe(true);
+      expect(result.find((s) => s.id === 's1')?.isCurrent).toBe(false);
+    });
+  });
+
+  describe('disconnectSession', () => {
+    it('revokes a session owned by the user', async () => {
+      prisma.session.findUnique.mockResolvedValue({
+        id: 's1',
+        userId: 'user-id',
+        revokedAt: null,
+      });
+      prisma.session.update.mockResolvedValue({});
+
+      await service.disconnectSession('user-id', 's1', ctx);
+
+      expect(prisma.session.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 's1' },
+          data: expect.objectContaining({ revokedReason: 'USER_DISCONNECTED' }),
+        }),
+      );
+    });
+
+    it('rejects a session belonging to another user', async () => {
+      prisma.session.findUnique.mockResolvedValue({
+        id: 's1',
+        userId: 'other-user',
+        revokedAt: null,
+      });
+
+      await expect(service.disconnectSession('user-id', 's1', ctx)).rejects.toBeInstanceOf(
+        BadRequestException,
       );
     });
   });

@@ -5,22 +5,25 @@
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-
+import { createHash } from 'node:crypto';
 import { AuditService } from '../shared/audit/audit.service';
 import { EmailService } from '../shared/email/email.service';
-import type { LoginDto } from './dto/login.dto';
 import { NotificationService } from '../shared/notifications/notification.service';
-import { PasswordService } from '../shared/security/password.service';
 import { PrismaService } from '../shared/prisma/prisma.service';
-import type { RegisterDto } from './dto/register.dto';
+import { PasswordService } from '../shared/security/password.service';
 import { TokenService } from '../shared/security/token.service';
-import { createHash } from 'node:crypto';
+import type { LoginDto } from './dto/login.dto';
+import type { RegisterDto } from './dto/register.dto';
+import { toSessionDto, type SessionDto } from './dto/session.dto';
 
 const VERIFICATION_TOKEN_TTL_MS = 15 * 60 * 1000;
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 const LOGIN_RESTRICTION_MS = 15 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 10;
 const DEFAULT_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REMEMBER_ME_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const MAX_ACTIVE_SESSIONS = 3;
+const LOGIN_ATTEMPT_TOKEN_TTL_MS = 5 * 60 * 1000;
 const PASSWORD_POLICY = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/;
 
 export interface AuthContext {
@@ -38,6 +41,14 @@ export interface AuthResultUser {
   themePreference: string;
   emailVerifiedAt: Date | null;
 }
+
+export type LoginResult =
+  | { status: 'ok'; user: AuthResultUser; token: string; expiresAt: Date }
+  | {
+      status: 'device_limit';
+      loginAttemptToken: string;
+      activeSessions: SessionDto[];
+    };
 
 @Injectable()
 export class AuthService {
@@ -156,10 +167,7 @@ export class AuthService {
     return { sent: true };
   }
 
-  async login(
-    dto: LoginDto,
-    ctx: AuthContext,
-  ): Promise<{ user: AuthResultUser; token: string; expiresAt: Date }> {
+  async login(dto: LoginDto, ctx: AuthContext): Promise<LoginResult> {
     const email = dto.email.trim().toLowerCase();
     const now = new Date();
 
@@ -229,46 +237,112 @@ export class AuthService {
       });
     }
 
-    const rawToken = this.tokenService.generateOpaqueToken();
-    const tokenHash = this.tokenService.hashToken(rawToken);
-    const expiresAt = new Date(now.getTime() + DEFAULT_SESSION_TTL_MS);
-    const deviceFingerprint = this.deviceFingerprint(ctx);
+    const activeSessions = await this.prisma.session.findMany({
+      where: {
+        userId: user.id,
+        revokedAt: null,
+        expiresAt: { gt: now },
+      },
+      orderBy: { lastActivityAt: 'desc' },
+    });
 
-    await this.prisma.$transaction([
-      this.prisma.session.create({
+    if (activeSessions.length >= MAX_ACTIVE_SESSIONS) {
+      const rawAttemptToken = this.tokenService.generateOpaqueToken();
+      const attemptTokenHash = this.tokenService.hashToken(rawAttemptToken);
+      const attemptExpiresAt = new Date(now.getTime() + LOGIN_ATTEMPT_TOKEN_TTL_MS);
+
+      await this.prisma.loginAttemptToken.create({
         data: {
           userId: user.id,
-          tokenHash,
-          deviceFingerprint,
+          tokenHash: attemptTokenHash,
+          deviceFingerprint: this.deviceFingerprint(ctx),
           userAgent: ctx.userAgent ?? null,
           ipAddress: ctx.ipAddress ?? null,
-          rememberMe: false,
-          lastActivityAt: now,
-          expiresAt,
+          rememberMe: dto.rememberMe ?? false,
+          expiresAt: attemptExpiresAt,
         },
+      });
+
+      await this.auditService.log({
+        userId: user.id,
+        action: 'LOGIN_DEVICE_LIMIT_REACHED',
+        ipAddress: ctx.ipAddress ?? null,
+        userAgent: ctx.userAgent ?? null,
+        metadata: { activeSessions: activeSessions.length },
+      });
+
+      return {
+        status: 'device_limit',
+        loginAttemptToken: rawAttemptToken,
+        activeSessions: activeSessions.map((s) => toSessionDto(s, '')),
+      };
+    }
+
+    const completed = await this.completeLogin(user, dto.rememberMe ?? false, ctx);
+    return { status: 'ok', ...completed };
+  }
+
+  async completeDeviceLimitLogin(
+    loginAttemptToken: string,
+    disconnectSessionId: string,
+    ctx: AuthContext,
+  ): Promise<{ user: AuthResultUser; token: string; expiresAt: Date }> {
+    const tokenHash = this.tokenService.hashToken(loginAttemptToken);
+    const attempt = await this.prisma.loginAttemptToken.findUnique({
+      where: { tokenHash },
+    });
+
+    if (!attempt || attempt.usedAt || attempt.expiresAt <= new Date()) {
+      throw new BadRequestException({
+        code: 'INVALID_LOGIN_ATTEMPT_TOKEN',
+        message: 'Login attempt is invalid or has expired',
+      });
+    }
+
+    const session = await this.prisma.session.findUnique({
+      where: { id: disconnectSessionId },
+    });
+
+    if (!session || session.userId !== attempt.userId || session.revokedAt !== null) {
+      throw new BadRequestException({
+        code: 'INVALID_DISCONNECT_SESSION',
+        message: 'Session to disconnect is invalid',
+      });
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: attempt.userId },
+    });
+    if (!user) {
+      throw new UnauthorizedException({
+        code: 'AUTH_INVALID',
+        message: 'Invalid account',
+      });
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.loginAttemptToken.update({
+        where: { id: attempt.id },
+        data: { usedAt: new Date() },
       }),
-      this.prisma.user.update({
-        where: { id: user.id },
+      this.prisma.session.update({
+        where: { id: session.id },
         data: {
-          failedLoginAttempts: 0,
-          loginRestrictedUntil: null,
-          lastLoginAt: now,
+          revokedAt: new Date(),
+          revokedReason: 'DEVICE_LIMIT_REPLACED',
         },
       }),
     ]);
 
     await this.auditService.log({
       userId: user.id,
-      action: 'USER_LOGGED_IN',
+      action: 'LOGIN_DEVICE_REPLACED',
       ipAddress: ctx.ipAddress ?? null,
       userAgent: ctx.userAgent ?? null,
+      metadata: { disconnectedSessionId: session.id },
     });
 
-    return {
-      user: this.toAuthResultUser(user),
-      token: rawToken,
-      expiresAt,
-    };
+    return this.completeLogin(user, attempt.rememberMe, ctx);
   }
 
   async logout(sessionId: string, userId: string, ctx: AuthContext): Promise<void> {
@@ -459,6 +533,131 @@ export class AuthService {
       ipAddress: ctx.ipAddress ?? null,
       userAgent: ctx.userAgent ?? null,
     });
+  }
+
+  async listSessions(userId: string, currentSessionId: string): Promise<SessionDto[]> {
+    const now = new Date();
+    const sessions = await this.prisma.session.findMany({
+      where: {
+        userId,
+        revokedAt: null,
+        expiresAt: { gt: now },
+      },
+      orderBy: { lastActivityAt: 'desc' },
+    });
+
+    return sessions.map((s) => toSessionDto(s, currentSessionId));
+  }
+
+  async disconnectSession(userId: string, sessionId: string, ctx: AuthContext): Promise<void> {
+    const session = await this.prisma.session.findUnique({
+      where: { id: sessionId },
+    });
+
+    if (!session || session.userId !== userId || session.revokedAt !== null) {
+      throw new BadRequestException({
+        code: 'INVALID_SESSION',
+        message: 'Session is invalid or already revoked',
+      });
+    }
+
+    await this.prisma.session.update({
+      where: { id: sessionId },
+      data: { revokedAt: new Date(), revokedReason: 'USER_DISCONNECTED' },
+    });
+
+    await this.auditService.log({
+      userId,
+      action: 'SESSION_DISCONNECTED',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+      metadata: { sessionId },
+    });
+  }
+
+  private async completeLogin(
+    user: {
+      id: string;
+      email: string;
+      firstName: string;
+      lastName: string;
+      status: string;
+      languagePreference: string | null;
+      themePreference: string;
+      emailVerifiedAt: Date | null;
+    },
+    rememberMe: boolean,
+    ctx: AuthContext,
+  ): Promise<{ user: AuthResultUser; token: string; expiresAt: Date }> {
+    const now = new Date();
+    const rawToken = this.tokenService.generateOpaqueToken();
+    const tokenHash = this.tokenService.hashToken(rawToken);
+    const expiresAt = new Date(
+      now.getTime() + (rememberMe ? REMEMBER_ME_SESSION_TTL_MS : DEFAULT_SESSION_TTL_MS),
+    );
+    const deviceFingerprint = this.deviceFingerprint(ctx);
+
+    await this.prisma.$transaction([
+      this.prisma.session.create({
+        data: {
+          userId: user.id,
+          tokenHash,
+          deviceFingerprint,
+          userAgent: ctx.userAgent ?? null,
+          ipAddress: ctx.ipAddress ?? null,
+          rememberMe,
+          lastActivityAt: now,
+          expiresAt,
+        },
+      }),
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginAttempts: 0,
+          loginRestrictedUntil: null,
+          lastLoginAt: now,
+        },
+      }),
+    ]);
+
+    await this.auditService.log({
+      userId: user.id,
+      action: 'USER_LOGGED_IN',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+      metadata: { rememberMe },
+    });
+
+    const otherSessions = await this.prisma.session.findMany({
+      where: {
+        userId: user.id,
+        revokedAt: null,
+        expiresAt: { gt: now },
+        NOT: { tokenHash },
+      },
+    });
+    const seenBefore = otherSessions.some((s) => s.deviceFingerprint === deviceFingerprint);
+    if (!seenBefore && otherSessions.length > 0) {
+      await this.notificationService.create({
+        userId: user.id,
+        type: 'SECURITY_NEW_DEVICE_LOGIN',
+        title: 'New device sign-in',
+        message: 'Your account was accessed from a device we have not seen before.',
+        metadata: { deviceFingerprint },
+      });
+      await this.emailService.sendSecurityAlertEmail({
+        to: user.email,
+        firstName: user.firstName,
+        event: 'NEW_DEVICE_LOGIN',
+        language: user.languagePreference,
+      });
+    }
+
+    return {
+      user: this.toAuthResultUser(user),
+      token: rawToken,
+      expiresAt,
+    };
   }
 
   private async issueVerificationToken(

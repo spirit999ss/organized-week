@@ -1,16 +1,32 @@
-﻿import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nestjs/common';
+﻿import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { SessionCookieService } from '../shared/http/session-cookie.service';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
+import { ChangePasswordDto } from './dto/change-password.dto';
+import { CompleteDeviceLimitLoginDto } from './dto/complete-device-limit-login.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
 import { AuthGuard } from './guards/auth.guard';
 import type { AuthenticatedRequest, AuthenticatedUser } from './types/authenticated-request.type';
 
-const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REMEMBER_ME_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const DEFAULT_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Controller('auth')
 export class AuthController {
@@ -50,7 +66,35 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const result = await this.authService.login(dto, this.contextFromRequest(req));
-    this.cookieService.setSessionCookie(res, result.token, SESSION_TTL_MS);
+
+    if (result.status === 'device_limit') {
+      return {
+        data: {
+          status: 'device_limit',
+          loginAttemptToken: result.loginAttemptToken,
+          activeSessions: result.activeSessions,
+        },
+      };
+    }
+
+    const ttl = dto.rememberMe ? REMEMBER_ME_TTL_MS : DEFAULT_SESSION_TTL_MS;
+    this.cookieService.setSessionCookie(res, result.token, ttl);
+    return { data: result.user };
+  }
+
+  @Post('login/device-limit')
+  @HttpCode(200)
+  async completeDeviceLimitLogin(
+    @Body() dto: CompleteDeviceLimitLoginDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const result = await this.authService.completeDeviceLimitLogin(
+      dto.loginAttemptToken,
+      dto.disconnectSessionId,
+      this.contextFromRequest(req),
+    );
+    this.cookieService.setSessionCookie(res, result.token, DEFAULT_SESSION_TTL_MS);
     return { data: result.user };
   }
 
@@ -66,6 +110,51 @@ export class AuthController {
   @UseGuards(AuthGuard)
   me(@CurrentUser() user: AuthenticatedUser) {
     return { data: user };
+  }
+
+  @Post('forgot-password')
+  @HttpCode(200)
+  async forgotPassword(@Body() dto: ForgotPasswordDto, @Req() req: Request) {
+    const result = await this.authService.forgotPassword(dto.email, this.contextFromRequest(req));
+    return { data: result };
+  }
+
+  @Post('reset-password')
+  @HttpCode(200)
+  async resetPassword(@Body() dto: ResetPasswordDto, @Req() req: Request) {
+    const result = await this.authService.resetPassword(
+      dto.token,
+      dto.newPassword,
+      this.contextFromRequest(req),
+    );
+    return { data: result };
+  }
+
+  @Post('change-password')
+  @HttpCode(200)
+  @UseGuards(AuthGuard)
+  async changePassword(@Body() dto: ChangePasswordDto, @Req() req: AuthenticatedRequest) {
+    await this.authService.changePassword(
+      req.user.id,
+      dto.currentPassword,
+      dto.newPassword,
+      this.contextFromRequest(req),
+    );
+    return { data: { changed: true } };
+  }
+
+  @Get('sessions')
+  @UseGuards(AuthGuard)
+  async listSessions(@Req() req: AuthenticatedRequest) {
+    const sessions = await this.authService.listSessions(req.user.id, req.sessionId);
+    return { data: sessions };
+  }
+
+  @Delete('sessions/:id')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  async disconnectSession(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
+    await this.authService.disconnectSession(req.user.id, id, this.contextFromRequest(req));
   }
 
   private contextFromRequest(req: Request) {
