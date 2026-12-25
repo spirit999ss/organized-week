@@ -19,7 +19,13 @@ describe('AuthController (e2e)', () => {
     verifyEmail: jest.fn(),
     resendVerification: jest.fn(),
     login: jest.fn(),
+    completeDeviceLimitLogin: jest.fn(),
     logout: jest.fn(),
+    forgotPassword: jest.fn(),
+    resetPassword: jest.fn(),
+    changePassword: jest.fn(),
+    listSessions: jest.fn(),
+    disconnectSession: jest.fn(),
   };
 
   const mockPrisma = {
@@ -41,8 +47,41 @@ describe('AuthController (e2e)', () => {
     }),
   };
 
+  const sessionUser = {
+    id: 'user-id',
+    email: 'ana@example.com',
+    firstName: 'Ana',
+    lastName: 'Test',
+    status: 'ACTIVE',
+    languagePreference: null,
+    themePreference: 'light',
+    emailVerifiedAt: new Date(),
+  };
+
+  const validSession = {
+    id: 'session-id',
+    revokedAt: null,
+    expiresAt: new Date(Date.now() + 60_000),
+    lastActivityAt: new Date(),
+    user: sessionUser,
+  };
+
+  const sessionDtoFixture = {
+    id: 'session-id',
+    deviceName: 'Chrome',
+    deviceType: 'desktop',
+    userAgent: 'ua',
+    ipAddress: '127.0.0.1',
+    rememberMe: false,
+    createdAt: new Date().toISOString(),
+    lastActivityAt: new Date().toISOString(),
+    expiresAt: new Date().toISOString(),
+    isCurrent: true,
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
+    mockPrisma.session.findUnique.mockResolvedValue(null);
 
     const moduleRef = await Test.createTestingModule({
       controllers: [AuthController],
@@ -88,16 +127,8 @@ describe('AuthController (e2e)', () => {
 
   it('POST /api/v1/auth/login sets session cookie', async () => {
     mockAuthService.login.mockResolvedValue({
-      user: {
-        id: 'user-id',
-        email: 'ana@example.com',
-        firstName: 'Ana',
-        lastName: 'Test',
-        status: 'ACTIVE',
-        languagePreference: null,
-        themePreference: 'light',
-        emailVerifiedAt: new Date(),
-      },
+      status: 'ok',
+      user: sessionUser,
       token: 'raw-token',
       expiresAt: new Date(Date.now() + 60_000),
     });
@@ -111,6 +142,38 @@ describe('AuthController (e2e)', () => {
     expect(res.headers['set-cookie'][0]).toContain('ow_session=');
   });
 
+  it('POST /api/v1/auth/login returns device_limit when service reports it', async () => {
+    mockAuthService.login.mockResolvedValue({
+      status: 'device_limit',
+      loginAttemptToken: 'attempt-token',
+      activeSessions: [sessionDtoFixture],
+    });
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .send({ email: 'ana@example.com', password: 'Passw0rd!' })
+      .expect(200);
+
+    expect(res.body.data.status).toBe('device_limit');
+    expect(res.body.data.loginAttemptToken).toBe('attempt-token');
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+
+  it('POST /api/v1/auth/login/device-limit sets session cookie', async () => {
+    mockAuthService.completeDeviceLimitLogin.mockResolvedValue({
+      user: sessionUser,
+      token: 'new-token',
+      expiresAt: new Date(Date.now() + 60_000),
+    });
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/login/device-limit')
+      .send({ loginAttemptToken: 'attempt', disconnectSessionId: 's1' })
+      .expect(200);
+
+    expect(res.headers['set-cookie'][0]).toContain('ow_session=');
+  });
+
   it('GET /api/v1/auth/me returns 401 without cookie', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/auth/me').expect(401);
 
@@ -118,22 +181,7 @@ describe('AuthController (e2e)', () => {
   });
 
   it('GET /api/v1/auth/me returns user with valid cookie', async () => {
-    mockPrisma.session.findUnique.mockResolvedValue({
-      id: 'session-id',
-      revokedAt: null,
-      expiresAt: new Date(Date.now() + 60_000),
-      lastActivityAt: new Date(),
-      user: {
-        id: 'user-id',
-        email: 'ana@example.com',
-        firstName: 'Ana',
-        lastName: 'Test',
-        status: 'ACTIVE',
-        languagePreference: null,
-        themePreference: 'light',
-        emailVerifiedAt: new Date(),
-      },
-    });
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
 
     const res = await request(app.getHttpServer())
       .get('/api/v1/auth/me')
@@ -144,22 +192,7 @@ describe('AuthController (e2e)', () => {
   });
 
   it('POST /api/v1/auth/logout revokes current session and clears cookie', async () => {
-    mockPrisma.session.findUnique.mockResolvedValue({
-      id: 'session-id',
-      revokedAt: null,
-      expiresAt: new Date(Date.now() + 60_000),
-      lastActivityAt: new Date(),
-      user: {
-        id: 'user-id',
-        email: 'ana@example.com',
-        firstName: 'Ana',
-        lastName: 'Test',
-        status: 'ACTIVE',
-        languagePreference: null,
-        themePreference: 'light',
-        emailVerifiedAt: new Date(),
-      },
-    });
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
     mockAuthService.logout.mockResolvedValue(undefined);
 
     const res = await request(app.getHttpServer())
@@ -169,5 +202,80 @@ describe('AuthController (e2e)', () => {
 
     expect(mockAuthService.logout).toHaveBeenCalled();
     expect(res.headers['set-cookie'][0]).toContain('ow_session=;');
+  });
+
+  it('POST /api/v1/auth/forgot-password returns 200', async () => {
+    mockAuthService.forgotPassword.mockResolvedValue({ sent: true });
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/forgot-password')
+      .send({ email: 'ana@example.com' })
+      .expect(200);
+
+    expect(res.body.data).toEqual({ sent: true });
+  });
+
+  it('POST /api/v1/auth/reset-password returns 200', async () => {
+    mockAuthService.resetPassword.mockResolvedValue({ reset: true });
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/reset-password')
+      .send({ token: 'reset-token', newPassword: 'NewPassw0rd!' })
+      .expect(200);
+
+    expect(res.body.data).toEqual({ reset: true });
+  });
+
+  it('POST /api/v1/auth/change-password returns 200 when authenticated', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+    mockAuthService.changePassword.mockResolvedValue(undefined);
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/change-password')
+      .set('Cookie', ['ow_session=raw-token'])
+      .send({ currentPassword: 'Passw0rd!', newPassword: 'NewPassw0rd!' })
+      .expect(200);
+
+    expect(res.body.data).toEqual({ changed: true });
+  });
+
+  it('POST /api/v1/auth/change-password requires auth', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/change-password')
+      .send({ currentPassword: 'Passw0rd!', newPassword: 'NewPassw0rd!' })
+      .expect(401);
+  });
+
+  it('GET /api/v1/auth/sessions returns list when authenticated', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+    mockAuthService.listSessions.mockResolvedValue([sessionDtoFixture]);
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/auth/sessions')
+      .set('Cookie', ['ow_session=raw-token'])
+      .expect(200);
+
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0].id).toBe('session-id');
+  });
+
+  it('GET /api/v1/auth/sessions requires auth', async () => {
+    await request(app.getHttpServer()).get('/api/v1/auth/sessions').expect(401);
+  });
+
+  it('DELETE /api/v1/auth/sessions/:id returns 204', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+    mockAuthService.disconnectSession.mockResolvedValue(undefined);
+
+    await request(app.getHttpServer())
+      .delete('/api/v1/auth/sessions/other-session')
+      .set('Cookie', ['ow_session=raw-token'])
+      .expect(204);
+
+    expect(mockAuthService.disconnectSession).toHaveBeenCalled();
+  });
+
+  it('DELETE /api/v1/auth/sessions/:id requires auth', async () => {
+    await request(app.getHttpServer()).delete('/api/v1/auth/sessions/other-session').expect(401);
   });
 });
