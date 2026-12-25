@@ -1,0 +1,39 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
+import { Link } from '../i18n/navigation';
+import { useAuth } from './AuthProvider';
+
+export function HomeAuthLinks() {
+  const t = useTranslations('auth.home');
+  const { user, loading } = useAuth();
+  if (loading) return null;
+
+  return (
+    <div className="flex gap-3 pt-4">
+      {user ? (
+        <Link
+          href="/account"
+          className="rounded bg-neutral-900 px-4 py-2 text-sm text-white"
+        >
+          {t('accountCta')}
+        </Link>
+      ) : (
+        <>
+          <Link
+            href="/auth/login"
+            className="rounded border border-neutral-300 px-4 py-2 text-sm"
+          >
+            {t('loginCta')}
+          </Link>
+          <Link
+            href="/auth/register"
+            className="rounded bg-neutral-900 px-4 py-2 text-sm text-white"
+          >
+            {t('registerCta')}
+          </Link>
+        </>
+      )}
+    </div>
+  );
+}

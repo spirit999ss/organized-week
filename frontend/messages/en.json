@@ -85,7 +85,53 @@
     },
     "home": {
       "loginCta": "Sign in",
-      "registerCta": "Create account"
+      "registerCta": "Create account",
+      "accountCta": "My account"
+    }
+  },
+  "account": {
+    "title": "Your account",
+    "loading": "Loading...",
+    "home": "Home",
+    "logout": "Sign out",
+    "profile": {
+      "title": "Profile",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "immutableNote": "Your name and email cannot be changed."
+    },
+    "changePassword": {
+      "title": "Change password",
+      "currentPasswordLabel": "Current password",
+      "newPasswordLabel": "New password",
+      "passwordHint": "At least 8 characters with uppercase, lowercase, and a number",
+      "submit": "Change password",
+      "submitting": "Changing...",
+      "success": "Password changed. Redirecting to sign in...",
+      "errors": {
+        "currentInvalid": "Current password is incorrect",
+        "unknown": "Something went wrong. Please try again"
+      }
+    },
+    "sessions": {
+      "title": "Active devices",
+      "device": "Device",
+      "current": "This device",
+      "disconnect": "Disconnect",
+      "disconnecting": "Disconnecting..."
+    },
+    "delete": {
+      "title": "Delete account",
+      "warning": "This will permanently delete your account and all associated data. This cannot be undone.",
+      "confirmLabel": "Type DELETE to confirm",
+      "confirmHint": "This must be exactly the word DELETE",
+      "submit": "Delete my account",
+      "submitting": "Deleting...",
+      "errors": {
+        "wrongConfirmation": "Confirmation must be exactly DELETE",
+        "recentAuth": "Your session is too old. Sign out and back in, then try again."
+      }
     }
   }
 }

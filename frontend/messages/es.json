@@ -85,7 +85,53 @@
     },
     "home": {
       "loginCta": "Iniciar sesión",
-      "registerCta": "Crear cuenta"
+      "registerCta": "Crear cuenta",
+      "accountCta": "Mi cuenta"
+    }
+  },
+  "account": {
+    "title": "Tu cuenta",
+    "loading": "Cargando...",
+    "home": "Inicio",
+    "logout": "Cerrar sesión",
+    "profile": {
+      "title": "Perfil",
+      "firstName": "Nombre",
+      "lastName": "Apellido",
+      "email": "Correo electrónico",
+      "immutableNote": "Tu nombre y correo no se pueden cambiar."
+    },
+    "changePassword": {
+      "title": "Cambiar contraseña",
+      "currentPasswordLabel": "Contraseña actual",
+      "newPasswordLabel": "Nueva contraseña",
+      "passwordHint": "Mínimo 8 caracteres con mayúscula, minúscula y un número",
+      "submit": "Cambiar contraseña",
+      "submitting": "Cambiando...",
+      "success": "Contraseña cambiada. Redirigiendo a iniciar sesión...",
+      "errors": {
+        "currentInvalid": "La contraseña actual es incorrecta",
+        "unknown": "Algo salió mal. Intenta de nuevo"
+      }
+    },
+    "sessions": {
+      "title": "Dispositivos activos",
+      "device": "Dispositivo",
+      "current": "Este dispositivo",
+      "disconnect": "Desconectar",
+      "disconnecting": "Desconectando..."
+    },
+    "delete": {
+      "title": "Eliminar cuenta",
+      "warning": "Esto eliminará permanentemente tu cuenta y todos tus datos. No se puede deshacer.",
+      "confirmLabel": "Escribe DELETE para confirmar",
+      "confirmHint": "Debe ser exactamente la palabra DELETE",
+      "submit": "Eliminar mi cuenta",
+      "submitting": "Eliminando...",
+      "errors": {
+        "wrongConfirmation": "La confirmación debe ser exactamente DELETE",
+        "recentAuth": "Tu sesión es demasiado antigua. Cierra sesión, vuelve a iniciar y reintenta."
+      }
     }
   }
 }
