@@ -1,4 +1,4 @@
-﻿{
+{
   "app": {
     "name": "Organized Week",
     "tagline": "Organiza tu vida. Alcanza tus metas."
@@ -6,5 +6,86 @@
   "common": {
     "loading": "Cargando...",
     "error": "Algo salió mal"
+  },
+  "auth": {
+    "login": {
+      "title": "Iniciar sesión",
+      "subtitle": "Bienvenido de nuevo.",
+      "emailLabel": "Correo electrónico",
+      "passwordLabel": "Contraseña",
+      "rememberMe": "Recordarme por 30 días",
+      "submit": "Iniciar sesión",
+      "submitting": "Iniciando sesión...",
+      "noAccount": "¿No tienes cuenta?",
+      "registerLink": "Crea una",
+      "forgotLink": "¿Olvidaste tu contraseña?",
+      "errors": {
+        "invalidCredentials": "Correo o contraseña inválidos",
+        "emailNotVerified": "Verifica tu correo antes de iniciar sesión",
+        "loginRestricted": "Demasiados intentos fallidos. Intenta de nuevo en 15 minutos",
+        "unknown": "Algo salió mal. Intenta de nuevo"
+      }
+    },
+    "register": {
+      "title": "Crea tu cuenta",
+      "firstNameLabel": "Nombre",
+      "lastNameLabel": "Apellido",
+      "emailLabel": "Correo electrónico",
+      "passwordLabel": "Contraseña",
+      "passwordHint": "Mínimo 8 caracteres con mayúscula, minúscula y un número",
+      "submit": "Crear cuenta",
+      "submitting": "Creando cuenta...",
+      "haveAccount": "¿Ya tienes cuenta?",
+      "loginLink": "Inicia sesión",
+      "successTitle": "Revisa tu correo",
+      "successBody": "Enviamos un enlace de verificación a {email}. El enlace expira en 15 minutos.",
+      "goToLogin": "Ir a iniciar sesión",
+      "errors": {
+        "emailExists": "Ya existe una cuenta con este correo",
+        "weakPassword": "La contraseña no cumple los requisitos",
+        "unknown": "Algo salió mal. Intenta de nuevo"
+      }
+    },
+    "verifyEmail": {
+      "title": "Verificando tu correo",
+      "verifying": "Verificando...",
+      "success": "Tu correo está verificado. Ya puedes iniciar sesión.",
+      "error": "La verificación falló. El enlace puede ser inválido o haber expirado.",
+      "resend": "Enviar nuevo correo de verificación",
+      "resending": "Enviando...",
+      "resent": "Si la cuenta existe y está sin verificar, enviamos un nuevo correo.",
+      "goToLogin": "Ir a iniciar sesión"
+    },
+    "forgotPassword": {
+      "title": "¿Olvidaste tu contraseña?",
+      "description": "Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.",
+      "emailLabel": "Correo electrónico",
+      "submit": "Enviar enlace",
+      "submitting": "Enviando...",
+      "sent": "Si existe una cuenta con ese correo, enviamos un enlace. Expira en 15 minutos.",
+      "backToLogin": "Volver a iniciar sesión"
+    },
+    "resetPassword": {
+      "title": "Restablece tu contraseña",
+      "newPasswordLabel": "Nueva contraseña",
+      "passwordHint": "Mínimo 8 caracteres con mayúscula, minúscula y un número",
+      "submit": "Restablecer contraseña",
+      "submitting": "Restableciendo...",
+      "success": "Tu contraseña fue restablecida. Ya puedes iniciar sesión.",
+      "invalidToken": "Este enlace es inválido o expiró. Solicita uno nuevo.",
+      "requestNew": "Solicitar nuevo enlace",
+      "goToLogin": "Ir a iniciar sesión"
+    },
+    "deviceLimit": {
+      "title": "Demasiados dispositivos activos",
+      "description": "Máximo 3 dispositivos activos. Elige uno para desconectar e iniciar sesión aquí.",
+      "disconnect": "Desconectar este dispositivo",
+      "completing": "Iniciando sesión...",
+      "cancel": "Cancelar e iniciar sesión después"
+    },
+    "home": {
+      "loginCta": "Iniciar sesión",
+      "registerCta": "Crear cuenta"
+    }
   }
 }

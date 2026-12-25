@@ -1,4 +1,4 @@
-﻿{
+{
   "app": {
     "name": "Organized Week",
     "tagline": "Organize your life. Achieve your goals."
@@ -6,5 +6,86 @@
   "common": {
     "loading": "Loading...",
     "error": "Something went wrong"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Welcome back.",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "rememberMe": "Remember me for 30 days",
+      "submit": "Sign in",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account?",
+      "registerLink": "Create one",
+      "forgotLink": "Forgot your password?",
+      "errors": {
+        "invalidCredentials": "Invalid email or password",
+        "emailNotVerified": "Please verify your email before signing in",
+        "loginRestricted": "Too many failed attempts. Try again in 15 minutes",
+        "unknown": "Something went wrong. Please try again"
+      }
+    },
+    "register": {
+      "title": "Create your account",
+      "firstNameLabel": "First name",
+      "lastNameLabel": "Last name",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "passwordHint": "At least 8 characters with uppercase, lowercase, and a number",
+      "submit": "Create account",
+      "submitting": "Creating account...",
+      "haveAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "successTitle": "Check your email",
+      "successBody": "We sent a verification link to {email}. The link expires in 15 minutes.",
+      "goToLogin": "Go to sign in",
+      "errors": {
+        "emailExists": "An account with this email already exists",
+        "weakPassword": "Password does not meet the requirements",
+        "unknown": "Something went wrong. Please try again"
+      }
+    },
+    "verifyEmail": {
+      "title": "Verifying your email",
+      "verifying": "Verifying...",
+      "success": "Your email is verified. You can now sign in.",
+      "error": "Verification failed. The link may be invalid or expired.",
+      "resend": "Send a new verification email",
+      "resending": "Sending...",
+      "resent": "If the account exists and is unverified, we've sent a new email.",
+      "goToLogin": "Go to sign in"
+    },
+    "forgotPassword": {
+      "title": "Forgot your password?",
+      "description": "Enter your email and we'll send you a link to reset your password.",
+      "emailLabel": "Email",
+      "submit": "Send reset link",
+      "submitting": "Sending...",
+      "sent": "If an account exists for that email, we've sent a reset link. The link expires in 15 minutes.",
+      "backToLogin": "Back to sign in"
+    },
+    "resetPassword": {
+      "title": "Reset your password",
+      "newPasswordLabel": "New password",
+      "passwordHint": "At least 8 characters with uppercase, lowercase, and a number",
+      "submit": "Reset password",
+      "submitting": "Resetting...",
+      "success": "Your password has been reset. You can now sign in.",
+      "invalidToken": "This reset link is invalid or has expired. Request a new one.",
+      "requestNew": "Request a new reset link",
+      "goToLogin": "Go to sign in"
+    },
+    "deviceLimit": {
+      "title": "Too many active devices",
+      "description": "You can have at most 3 active devices. Choose one to disconnect to sign in here.",
+      "disconnect": "Disconnect this device",
+      "completing": "Signing in...",
+      "cancel": "Cancel and sign in later"
+    },
+    "home": {
+      "loginCta": "Sign in",
+      "registerCta": "Create account"
+    }
   }
 }
