@@ -16,6 +16,7 @@ import { AuthService } from './auth.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CompleteDeviceLimitLoginDto } from './dto/complete-device-limit-login.dto';
+import { DeleteAccountDto } from './dto/delete-account.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -155,6 +156,23 @@ export class AuthController {
   @UseGuards(AuthGuard)
   async disconnectSession(@Param('id') id: string, @Req() req: AuthenticatedRequest) {
     await this.authService.disconnectSession(req.user.id, id, this.contextFromRequest(req));
+  }
+
+  @Post('account/delete')
+  @HttpCode(204)
+  @UseGuards(AuthGuard)
+  async deleteAccount(
+    @Body() dto: DeleteAccountDto,
+    @Req() req: AuthenticatedRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.authService.deleteAccount(
+      req.user.id,
+      req.sessionId,
+      dto.confirmation,
+      this.contextFromRequest(req),
+    );
+    this.cookieService.clearSessionCookie(res);
   }
 
   private contextFromRequest(req: Request) {

@@ -26,6 +26,7 @@ const REMEMBER_ME_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const MAX_ACTIVE_SESSIONS = 3;
 const LOGIN_ATTEMPT_TOKEN_TTL_MS = 5 * 60 * 1000;
 const PASSWORD_POLICY = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$/;
+const RECENT_AUTH_WINDOW_MS = 15 * 60 * 1000;
 
 export interface AuthContext {
   ipAddress?: string | null;
@@ -86,6 +87,7 @@ export class AuthService {
         authProvider: 'EMAIL',
         status: 'UNVERIFIED',
         emailVerifiedAt: null,
+        languagePreference: dto.language ?? null,
       },
     });
 
@@ -577,6 +579,51 @@ export class AuthService {
       userAgent: ctx.userAgent ?? null,
       metadata: { sessionId },
     });
+  }
+
+  async deleteAccount(
+    userId: string,
+    sessionId: string,
+    confirmation: string,
+    ctx: AuthContext,
+  ): Promise<void> {
+    if (confirmation !== 'DELETE') {
+      throw new BadRequestException({
+        code: 'INVALID_CONFIRMATION',
+        message: 'Confirmation must be exactly DELETE',
+      });
+    }
+
+    const session = await this.prisma.session.findUnique({
+      where: { id: sessionId },
+    });
+
+    if (!session || session.userId !== userId || session.revokedAt !== null) {
+      throw new UnauthorizedException({
+        code: 'AUTH_INVALID',
+        message: 'Invalid session',
+      });
+    }
+
+    const recentAuthCutoff = new Date(Date.now() - RECENT_AUTH_WINDOW_MS);
+    if (session.createdAt < recentAuthCutoff) {
+      throw new ForbiddenException({
+        code: 'RECENT_AUTH_REQUIRED',
+        message: 'Recent authentication is required to delete the account',
+      });
+    }
+
+    await this.prisma.$transaction([
+      this.prisma.auditLog.create({
+        data: {
+          userId,
+          action: 'ACCOUNT_DELETED',
+          ipAddress: ctx.ipAddress ?? null,
+          userAgent: ctx.userAgent ?? null,
+        },
+      }),
+      this.prisma.user.delete({ where: { id: userId } }),
+    ]);
   }
 
   private async completeLogin(

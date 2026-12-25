@@ -1,18 +1,22 @@
 ﻿import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module';
 import configuration from './shared/config/configuration';
 import { HealthModule } from './shared/health/health.module';
+import { JobsModule } from './shared/jobs/jobs.module';
 import { PrismaModule } from './shared/prisma/prisma.module';
 import { SharedModule } from './shared/shared.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [configuration] }),
+    ScheduleModule.forRoot(),
     PrismaModule,
     SharedModule,
     HealthModule,
     AuthModule,
+    JobsModule,
   ],
 })
 export class AppModule {}
