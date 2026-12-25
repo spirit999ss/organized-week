@@ -26,6 +26,7 @@ describe('AuthController (e2e)', () => {
     changePassword: jest.fn(),
     listSessions: jest.fn(),
     disconnectSession: jest.fn(),
+    deleteAccount: jest.fn(),
   };
 
   const mockPrisma = {
@@ -277,5 +278,26 @@ describe('AuthController (e2e)', () => {
 
   it('DELETE /api/v1/auth/sessions/:id requires auth', async () => {
     await request(app.getHttpServer()).delete('/api/v1/auth/sessions/other-session').expect(401);
+  });
+
+  it('POST /api/v1/auth/account/delete returns 204 when authenticated and valid', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+    mockAuthService.deleteAccount.mockResolvedValue(undefined);
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/account/delete')
+      .set('Cookie', ['ow_session=raw-token'])
+      .send({ confirmation: 'DELETE' })
+      .expect(204);
+
+    expect(mockAuthService.deleteAccount).toHaveBeenCalled();
+    expect(res.headers['set-cookie'][0]).toContain('ow_session=;');
+  });
+
+  it('POST /api/v1/auth/account/delete requires auth', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/account/delete')
+      .send({ confirmation: 'DELETE' })
+      .expect(401);
   });
 });
