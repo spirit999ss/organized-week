@@ -38,6 +38,8 @@ model User {
 
   @@index([status], name: "ix_users_status")
   @@map("users")
+  notifications           Notification[]
+  loginAttemptTokens      LoginAttemptToken[]
 }
 
 model Session {
@@ -104,4 +106,42 @@ model PasswordResetToken {
   @@index([action], name: "ix_audit_logs_action")
   @@index([createdAt], name: "ix_audit_logs_created_at")
   @@map("audit_logs")
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(50)
+  title     String    @db.VarChar(255)
+  message   String    @db.Text
+  metadata  Json?
+  readAt    DateTime? @map("read_at") @db.Timestamptz(6)
+  dedupKey  String?   @unique @map("dedup_key") @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], name: "ix_notifications_user_id")
+  @@index([createdAt], name: "ix_notifications_created_at")
+  @@map("notifications")
+}
+
+model LoginAttemptToken {
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  tokenHash         String    @unique @map("token_hash") @db.VarChar(255)
+  deviceFingerprint String    @map("device_fingerprint") @db.VarChar(255)
+  deviceName        String?   @map("device_name") @db.VarChar(255)
+  deviceType        String?   @map("device_type") @db.VarChar(20)
+  userAgent         String?   @map("user_agent") @db.Text
+  ipAddress         String?   @map("ip_address") @db.Inet
+  rememberMe        Boolean   @default(false) @map("remember_me")
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt            DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], name: "ix_login_attempt_tokens_user_id")
+  @@map("login_attempt_tokens")
 }
