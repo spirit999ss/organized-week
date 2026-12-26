@@ -86,7 +86,8 @@
     "home": {
       "loginCta": "Iniciar sesión",
       "registerCta": "Crear cuenta",
-      "accountCta": "Mi cuenta"
+      "accountCta": "Mi cuenta",
+      "settingsCta": "Configuración"
     }
   },
   "account": {
@@ -131,6 +132,56 @@
       "errors": {
         "wrongConfirmation": "La confirmación debe ser exactamente DELETE",
         "recentAuth": "Tu sesión es demasiado antigua. Cierra sesión, vuelve a iniciar y reintenta."
+      }
+    }
+  },
+  "settings": {
+    "title": "Configuración",
+    "loading": "Cargando...",
+    "home": "Inicio",
+    "accountLink": "Cuenta",
+    "profile": {
+      "title": "Perfil",
+      "avatarsTitle": "Elige un avatar predefinido",
+      "pictureTitle": "Foto de perfil",
+      "deletePicture": "Eliminar foto",
+      "uploadLabel": "Subir una nueva foto",
+      "uploadHint": "JPG, PNG o WebP hasta 20 MB",
+      "uploading": "Subiendo...",
+      "uploadError": "Error al subir la foto"
+    },
+    "language": {
+      "title": "Idioma y región",
+      "timezoneNote": "Zona horaria: {tz}. Las fechas se muestran como DD/MM/AAAA."
+    },
+    "notifications": {
+      "title": "Notificaciones",
+      "optional": "Notificaciones opcionales",
+      "push": "Notificaciones push",
+      "securityNote": "Las notificaciones de seguridad siempre están activas."
+    },
+    "appearance": {
+      "title": "Apariencia",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "dataReset": {
+      "title": "Restablecer datos",
+      "warning": "Esto elimina permanentemente los datos de los módulos seleccionados. La cuenta, el perfil y las preferencias se conservan.",
+      "confirmLabel": "Escribe RESET para confirmar",
+      "confirmHint": "Debe ser exactamente la palabra RESET",
+      "submit": "Restablecer módulos seleccionados",
+      "submitting": "Restableciendo...",
+      "success": "Los módulos seleccionados fueron restablecidos.",
+      "wrongConfirmation": "La confirmación debe ser exactamente RESET",
+      "noModules": "Selecciona al menos un módulo",
+      "error": "Algo salió mal. Intenta de nuevo.",
+      "modules": {
+        "notifications": "Notificaciones",
+        "goals": "Metas",
+        "vision": "Tablero de visión",
+        "habits": "Hábitos",
+        "tasks": "Tareas"
       }
     }
   }

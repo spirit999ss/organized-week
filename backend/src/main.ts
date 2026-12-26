@@ -1,9 +1,10 @@
-import { NestFactory } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import cookieParser from 'cookie-parser';
+import { Logger, ValidationPipe } from '@nestjs/common';
+
 import { AppModule } from './app.module';
+import { ConfigService } from '@nestjs/config';
 import { HttpExceptionFilter } from './shared/http/http-exception.filter';
+import { NestFactory } from '@nestjs/core';
+import cookieParser from 'cookie-parser';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -21,7 +22,7 @@ async function bootstrap(): Promise<void> {
   app.enableCors({
     origin: config.get<string>('frontendUrl'),
     credentials: true,
-    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Idempotency-Key'],
   });
   const port = config.get<number>('port', 3000);

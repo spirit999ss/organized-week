@@ -1,15 +1,12 @@
-﻿import type { Config } from 'tailwindcss';
+import type { Config } from 'tailwindcss';
 
 const config: Config = {
-  content: ['./src/**/*.{ts,tsx}'],
   darkMode: 'class',
+  content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
-    extend: {
-      screens: {
-        xs: '320px',
-      },
-    },
+    extend: {},
   },
   plugins: [],
 };
+
 export default config;
