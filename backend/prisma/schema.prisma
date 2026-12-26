@@ -8,9 +8,9 @@ datasource db {
 }
 
 model User {
-  id                       String    @id @default(uuid()) @db.Uuid
-  email                    String    @unique @db.VarChar(255)
-  passwordHash             String?   @map("password_hash") @db.VarChar(255)
+  id           String  @id @default(uuid()) @db.Uuid
+  email        String  @unique @db.VarChar(255)
+  passwordHash String? @map("password_hash") @db.VarChar(255)
 
   firstName                String    @map("first_name") @db.VarChar(100)
   lastName                 String    @map("last_name") @db.VarChar(100)
@@ -34,12 +34,13 @@ model User {
   sessions                Session[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
-    auditLogs               AuditLog[]
+  auditLogs               AuditLog[]
+  notifications           Notification[]
+  loginAttemptTokens      LoginAttemptToken[]
+  Image                   Image[]
 
   @@index([status], name: "ix_users_status")
   @@map("users")
-  notifications           Notification[]
-  loginAttemptTokens      LoginAttemptToken[]
 }
 
 model Session {
@@ -91,7 +92,8 @@ model PasswordResetToken {
 
   @@index([userId], name: "ix_password_reset_tokens_user_id")
   @@map("password_reset_tokens")
-}model AuditLog {
+}
+model AuditLog {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String?  @map("user_id") @db.Uuid
   action    String   @db.VarChar(100)
@@ -144,4 +146,20 @@ model LoginAttemptToken {
 
   @@index([userId], name: "ix_login_attempt_tokens_user_id")
   @@map("login_attempt_tokens")
+}
+
+model Image {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  key       String   @unique @db.VarChar(500)
+  mimeType  String   @map("mime_type") @db.VarChar(100)
+  sizeBytes Int      @map("size_bytes")
+  width     Int?
+  height    Int?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], name: "ix_images_user_id")
+  @@map("images")
 }
