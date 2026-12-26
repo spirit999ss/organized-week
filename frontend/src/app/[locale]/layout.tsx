@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, unstable_setRequestLocale } from 'next-intl/server';
 import { routing } from '../../i18n/routing';
 import { AuthProvider } from '../../components/AuthProvider';
+import { ThemeProvider } from '../../components/ThemeProvider';
 import '../globals.css';
 
 export const metadata: Metadata = {
@@ -28,7 +29,9 @@ export default async function LocaleLayout({
     <html lang={locale}>
       <body className="min-h-screen antialiased">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <ThemeProvider>{children}</ThemeProvider>
+          </AuthProvider>
         </NextIntlClientProvider>
       </body>
     </html>

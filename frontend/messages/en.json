@@ -86,7 +86,8 @@
     "home": {
       "loginCta": "Sign in",
       "registerCta": "Create account",
-      "accountCta": "My account"
+      "accountCta": "My account",
+      "settingsCta": "Settings"
     }
   },
   "account": {
@@ -131,6 +132,56 @@
       "errors": {
         "wrongConfirmation": "Confirmation must be exactly DELETE",
         "recentAuth": "Your session is too old. Sign out and back in, then try again."
+      }
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "loading": "Loading...",
+    "home": "Home",
+    "accountLink": "Account",
+    "profile": {
+      "title": "Profile",
+      "avatarsTitle": "Choose a predefined avatar",
+      "pictureTitle": "Profile picture",
+      "deletePicture": "Delete picture",
+      "uploadLabel": "Upload a new picture",
+      "uploadHint": "JPG, PNG, or WebP up to 20 MB",
+      "uploading": "Uploading...",
+      "uploadError": "Upload failed"
+    },
+    "language": {
+      "title": "Language & Region",
+      "timezoneNote": "Time zone: {tz}. Dates are shown as DD/MM/YYYY."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "optional": "Optional notifications",
+      "push": "Push notifications",
+      "securityNote": "Security notifications are always enabled."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "dataReset": {
+      "title": "Reset data",
+      "warning": "This permanently deletes the selected module data. Account, profile, and preferences are preserved.",
+      "confirmLabel": "Type RESET to confirm",
+      "confirmHint": "Must be exactly the word RESET",
+      "submit": "Reset selected modules",
+      "submitting": "Resetting...",
+      "success": "Selected modules have been reset.",
+      "wrongConfirmation": "Confirmation must be exactly RESET",
+      "noModules": "Select at least one module",
+      "error": "Something went wrong. Please try again.",
+      "modules": {
+        "notifications": "Notifications",
+        "goals": "Goals",
+        "vision": "Vision Board",
+        "habits": "Habits",
+        "tasks": "Tasks"
       }
     }
   }

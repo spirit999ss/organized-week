@@ -12,12 +12,20 @@ export function HomeAuthLinks() {
   return (
     <div className="flex gap-3 pt-4">
       {user ? (
-        <Link
-          href="/account"
-          className="rounded bg-neutral-900 px-4 py-2 text-sm text-white"
-        >
-          {t('accountCta')}
-        </Link>
+        <>
+          <Link
+            href="/account"
+            className="rounded bg-neutral-900 px-4 py-2 text-sm text-white"
+          >
+            {t('accountCta')}
+          </Link>
+          <Link
+            href="/settings"
+            className="rounded border border-neutral-300 px-4 py-2 text-sm"
+          >
+            {t('settingsCta')}
+          </Link>
+        </>
       ) : (
         <>
           <Link

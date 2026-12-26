@@ -3,11 +3,29 @@
 import { useLocale } from 'next-intl';
 import { usePathname, useRouter } from '../i18n/navigation';
 import { routing } from '../i18n/routing';
+import { useAuth } from './AuthProvider';
+import { settingsApi } from '../lib/settings';
+
+type SupportedLocale = (typeof routing.locales)[number];
 
 export function LocaleSwitcher() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const { user, setUser } = useAuth();
+
+  const change = async (l: SupportedLocale) => {
+    if (l === locale) return;
+    if (user && (l === 'en' || l === 'es')) {
+      try {
+        const updated = await settingsApi.updatePreferences({ language: l });
+        setUser({ ...user, languagePreference: updated.languagePreference });
+      } catch {
+        // ignore: still navigate
+      }
+    }
+    router.replace(pathname, { locale: l });
+  };
 
   return (
     <div className="flex gap-1 text-sm">
@@ -15,7 +33,7 @@ export function LocaleSwitcher() {
         <button
           key={l}
           type="button"
-          onClick={() => router.replace(pathname, { locale: l })}
+          onClick={() => change(l)}
           className={`rounded px-2 py-1 ${
             l === locale
               ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
