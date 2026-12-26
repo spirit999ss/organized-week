@@ -87,7 +87,8 @@
       "loginCta": "Sign in",
       "registerCta": "Create account",
       "accountCta": "My account",
-      "settingsCta": "Settings"
+      "settingsCta": "Settings",
+      "goalsCta": "Goals"
     }
   },
   "account": {
@@ -133,7 +134,9 @@
         "wrongConfirmation": "Confirmation must be exactly DELETE",
         "recentAuth": "Your session is too old. Sign out and back in, then try again."
       }
-    }
+    },
+    "goalsLink": "Goals",
+    "settingsLink": "Settings"
   },
   "settings": {
     "title": "Settings",
@@ -182,6 +185,75 @@
         "vision": "Vision Board",
         "habits": "Habits",
         "tasks": "Tasks"
+      }
+    }
+  },
+  "goals": {
+    "title": "Goals",
+    "newGoal": "New goal",
+    "loading": "Loading...",
+    "empty": "No goals yet. Create your first one.",
+    "back": "Back to goals",
+    "home": "Home",
+    "activeSection": "Active",
+    "completedSection": "Completed",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "stats": {
+      "total": "Total",
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "overall": "Overall"
+    },
+    "priority": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "status": {
+      "NOT_STARTED": "Not started",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed"
+    },
+    "filter": {
+      "label": "Filter by priority",
+      "all": "All"
+    },
+    "form": {
+      "title": "New goal",
+      "nameLabel": "Name",
+      "descriptionLabel": "Description (optional)",
+      "startDateLabel": "Start date",
+      "deadlineLabel": "Deadline",
+      "priorityLabel": "Priority",
+      "subtasksLabel": "Subtasks (optional)",
+      "subtaskPlaceholder": "Subtask name",
+      "addSubtask": "Add subtask",
+      "addChild": "Add child",
+      "removeSubtask": "Remove",
+      "submit": "Create goal",
+      "submitting": "Creating...",
+      "cancel": "Cancel",
+      "errors": {
+        "required": "This field is required",
+        "invalidDateRange": "Deadline must be on or after the start date",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "detail": {
+      "progress": "Progress",
+      "subtasks": "Subtasks",
+      "noSubtasks": "This goal has no subtasks.",
+      "delete": "Delete goal",
+      "deleting": "Deleting...",
+      "deleteConfirm": "Delete this goal permanently? This cannot be undone.",
+      "startDate": "Start date",
+      "deadline": "Deadline",
+      "priority": "Priority",
+      "status": "Status",
+      "errors": {
+        "notFound": "Goal not found",
+        "toggleFailed": "Could not update the subtask"
       }
     }
   }
