@@ -87,7 +87,8 @@
       "loginCta": "Iniciar sesión",
       "registerCta": "Crear cuenta",
       "accountCta": "Mi cuenta",
-      "settingsCta": "Configuración"
+      "settingsCta": "Configuración",
+      "goalsCta": "Metas"
     }
   },
   "account": {
@@ -133,7 +134,9 @@
         "wrongConfirmation": "La confirmación debe ser exactamente DELETE",
         "recentAuth": "Tu sesión es demasiado antigua. Cierra sesión, vuelve a iniciar y reintenta."
       }
-    }
+    },
+    "goalsLink": "Metas",
+    "settingsLink": "Configuración"
   },
   "settings": {
     "title": "Configuración",
@@ -182,6 +185,75 @@
         "vision": "Tablero de visión",
         "habits": "Hábitos",
         "tasks": "Tareas"
+      }
+    }
+  },
+  "goals": {
+    "title": "Metas",
+    "newGoal": "Nueva meta",
+    "loading": "Cargando...",
+    "empty": "Aún no tienes metas. Crea la primera.",
+    "back": "Volver a metas",
+    "home": "Inicio",
+    "activeSection": "Activas",
+    "completedSection": "Completadas",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "stats": {
+      "total": "Total",
+      "completed": "Completadas",
+      "inProgress": "En progreso",
+      "overall": "Global"
+    },
+    "priority": {
+      "HIGH": "Alta",
+      "MEDIUM": "Media",
+      "LOW": "Baja"
+    },
+    "status": {
+      "NOT_STARTED": "Sin empezar",
+      "IN_PROGRESS": "En progreso",
+      "COMPLETED": "Completada"
+    },
+    "filter": {
+      "label": "Filtrar por prioridad",
+      "all": "Todas"
+    },
+    "form": {
+      "title": "Nueva meta",
+      "nameLabel": "Nombre",
+      "descriptionLabel": "Descripción (opcional)",
+      "startDateLabel": "Fecha de inicio",
+      "deadlineLabel": "Fecha límite",
+      "priorityLabel": "Prioridad",
+      "subtasksLabel": "Subtareas (opcional)",
+      "subtaskPlaceholder": "Nombre de la subtarea",
+      "addSubtask": "Añadir subtarea",
+      "addChild": "Añadir hija",
+      "removeSubtask": "Quitar",
+      "submit": "Crear meta",
+      "submitting": "Creando...",
+      "cancel": "Cancelar",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "invalidDateRange": "La fecha límite debe ser igual o posterior al inicio",
+        "unknown": "Algo salió mal. Intenta de nuevo."
+      }
+    },
+    "detail": {
+      "progress": "Progreso",
+      "subtasks": "Subtareas",
+      "noSubtasks": "Esta meta no tiene subtareas.",
+      "delete": "Eliminar meta",
+      "deleting": "Eliminando...",
+      "deleteConfirm": "¿Eliminar esta meta permanentemente? No se puede deshacer.",
+      "startDate": "Inicio",
+      "deadline": "Límite",
+      "priority": "Prioridad",
+      "status": "Estado",
+      "errors": {
+        "notFound": "Meta no encontrada",
+        "toggleFailed": "No se pudo actualizar la subtarea"
       }
     }
   }
