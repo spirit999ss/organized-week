@@ -38,6 +38,7 @@ model User {
   notifications           Notification[]
   loginAttemptTokens      LoginAttemptToken[]
   Image                   Image[]
+  goals                   Goal[]
 
   @@index([status], name: "ix_users_status")
   @@map("users")
@@ -93,6 +94,7 @@ model PasswordResetToken {
   @@index([userId], name: "ix_password_reset_tokens_user_id")
   @@map("password_reset_tokens")
 }
+
 model AuditLog {
   id        String   @id @default(uuid()) @db.Uuid
   userId    String?  @map("user_id") @db.Uuid
@@ -162,4 +164,46 @@ model Image {
 
   @@index([userId], name: "ix_images_user_id")
   @@map("images")
+}
+
+model Goal {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  name        String    @db.VarChar(255)
+  description String?   @db.Text
+  startDate   DateTime  @map("start_date") @db.Date
+  deadline    DateTime  @db.Date
+  priority    String    @db.VarChar(10)
+  status      String    @default("NOT_STARTED") @db.VarChar(20)
+  progress    Int       @default(0)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtasks GoalSubtask[]
+
+  @@index([userId], name: "ix_goals_user_id")
+  @@index([deadline], name: "ix_goals_deadline")
+  @@index([priority], name: "ix_goals_priority")
+  @@index([status], name: "ix_goals_status")
+  @@map("goals")
+}
+
+model GoalSubtask {
+  id              String    @id @default(uuid()) @db.Uuid
+  goalId          String    @map("goal_id") @db.Uuid
+  parentSubtaskId String?   @map("parent_subtask_id") @db.Uuid
+  name            String    @db.VarChar(255)
+  completedAt     DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  goal     Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  parent   GoalSubtask?  @relation("SubtaskHierarchy", fields: [parentSubtaskId], references: [id], onDelete: Cascade)
+  children GoalSubtask[] @relation("SubtaskHierarchy")
+
+  @@index([goalId], name: "ix_goal_subtasks_goal_id")
+  @@index([parentSubtaskId], name: "ix_goal_subtasks_parent_subtask_id")
+  @@map("goal_subtasks")
 }
