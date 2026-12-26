@@ -1,8 +1,8 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import * as cookieParser from 'cookie-parser';
-import * as request from 'supertest';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
 import { SessionCookieService } from '../shared/http/session-cookie.service';
 import { HttpExceptionFilter } from '../shared/http/http-exception.filter';
 import { PrismaService } from '../shared/prisma/prisma.service';
@@ -19,6 +19,8 @@ describe('SettingsController (e2e)', () => {
     updatePreferences: jest.fn(),
     setPredefinedAvatar: jest.fn(),
     resetData: jest.fn(),
+    uploadProfilePicture: jest.fn(),
+    deleteProfilePicture: jest.fn(),
   };
 
   const mockPrisma = {
@@ -29,7 +31,7 @@ describe('SettingsController (e2e)', () => {
   };
 
   const mockTokenService = {
-    hashToken: jest.fn((t: string) => `hash-${t}`),
+    hashToken: jest.fn((t: string) => 'hash-' + t),
   };
 
   const mockConfigService = {
@@ -69,6 +71,7 @@ describe('SettingsController (e2e)', () => {
     pushNotificationsEnabled: true,
     profilePictureImageId: null,
     profilePictureAvatarKey: 'avatar-01',
+    profilePictureUrl: null,
   };
 
   beforeEach(async () => {
@@ -199,5 +202,51 @@ describe('SettingsController (e2e)', () => {
       .set('Cookie', ['ow_session=raw-token'])
       .send({ modules: [], confirmation: 'RESET' })
       .expect(400);
+  });
+
+  it('POST /api/v1/settings/profile/picture uploads a file', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+    mockSettingsService.uploadProfilePicture.mockResolvedValue({
+      ...settingsFixture,
+      profilePictureImageId: 'img-1',
+      profilePictureAvatarKey: null,
+      profilePictureUrl: '/api/v1/images/img-1',
+    });
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/settings/profile/picture')
+      .set('Cookie', ['ow_session=raw-token'])
+      .attach('file', Buffer.from('fake-image'), 'test.jpg')
+      .expect(200);
+
+    expect(mockSettingsService.uploadProfilePicture).toHaveBeenCalled();
+    expect(res.body.data.profilePictureUrl).toBe('/api/v1/images/img-1');
+  });
+
+  it('POST /api/v1/settings/profile/picture rejects missing file', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/settings/profile/picture')
+      .set('Cookie', ['ow_session=raw-token'])
+      .expect(400);
+  });
+
+  it('DELETE /api/v1/settings/profile/picture removes image', async () => {
+    mockPrisma.session.findUnique.mockResolvedValue(validSession);
+    mockSettingsService.deleteProfilePicture.mockResolvedValue({
+      ...settingsFixture,
+      profilePictureImageId: null,
+      profilePictureAvatarKey: 'avatar-01',
+      profilePictureUrl: null,
+    });
+
+    const res = await request(app.getHttpServer())
+      .delete('/api/v1/settings/profile/picture')
+      .set('Cookie', ['ow_session=raw-token'])
+      .expect(200);
+
+    expect(mockSettingsService.deleteProfilePicture).toHaveBeenCalled();
+    expect(res.body.data.profilePictureUrl).toBeNull();
   });
 });

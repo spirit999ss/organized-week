@@ -1,4 +1,7 @@
 import { Body, Controller, Get, HttpCode, Patch, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Delete, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { AuthGuard } from '../auth/guards/auth.guard';
 import type { AuthenticatedRequest } from '../auth/types/authenticated-request.type';
 import { ResetDataDto } from './dto/reset-data.dto';
@@ -38,6 +41,39 @@ export class SettingsController {
   async resetData(@Body() dto: ResetDataDto, @Req() req: AuthenticatedRequest) {
     const result = await this.settingsService.resetData(req.user.id, dto, this.ctx(req));
     return { data: result };
+  }
+
+  @Post('profile/picture')
+  @HttpCode(200)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: 20 * 1024 * 1024 },
+    }),
+  )
+  async uploadProfilePicture(
+    @UploadedFile() file: Express.Multer.File | undefined,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    if (!file) {
+      throw new BadRequestException({
+        code: 'FILE_REQUIRED',
+        message: 'file field is required',
+      });
+    }
+    const settings = await this.settingsService.uploadProfilePicture(
+      req.user.id,
+      file,
+      this.ctx(req),
+    );
+    return { data: settings };
+  }
+
+  @Delete('profile/picture')
+  @HttpCode(200)
+  async deleteProfilePicture(@Req() req: AuthenticatedRequest) {
+    const settings = await this.settingsService.deleteProfilePicture(req.user.id, this.ctx(req));
+    return { data: settings };
   }
 
   private ctx(req: AuthenticatedRequest) {

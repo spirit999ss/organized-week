@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import type { AuthContext } from '../auth/auth.service';
 import { AuditService } from '../shared/audit/audit.service';
+import { ImageProcessor } from '../shared/images/image-processor';
 import { PrismaService } from '../shared/prisma/prisma.service';
+import { S3StorageAdapter } from '../shared/storage/s3-storage.adapter';
 import type { ResetDataDto, ResettableModule } from './dto/reset-data.dto';
 import type { UpdateAvatarDto } from './dto/update-avatar.dto';
 import type { UpdatePreferencesDto } from './dto/update-preferences.dto';
@@ -18,6 +20,7 @@ export interface SettingsResponse {
   pushNotificationsEnabled: boolean;
   profilePictureImageId: string | null;
   profilePictureAvatarKey: string | null;
+  profilePictureUrl: string | null;
 }
 
 export interface ResetResult {
@@ -30,6 +33,8 @@ export class SettingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly imageProcessor: ImageProcessor,
+    private readonly storage: S3StorageAdapter,
   ) {}
 
   async getSettings(userId: string): Promise<SettingsResponse> {
@@ -160,6 +165,105 @@ export class SettingsService {
     }
   }
 
+  async uploadProfilePicture(
+    userId: string,
+    file: { buffer: Buffer; mimetype: string; originalname: string; size: number },
+    ctx: AuthContext,
+  ): Promise<SettingsResponse> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException({
+        code: 'AUTH_INVALID',
+        message: 'Invalid account',
+      });
+    }
+
+    const processed = await this.imageProcessor.processProfilePicture(file.buffer, file.mimetype);
+
+    const stored = await this.storage.save(processed.buffer, processed.mimeType, userId);
+
+    let image;
+    try {
+      image = await this.prisma.image.create({
+        data: {
+          userId,
+          key: stored.key,
+          mimeType: processed.mimeType,
+          sizeBytes: processed.sizeBytes,
+          width: processed.width,
+          height: processed.height,
+        },
+      });
+    } catch (err) {
+      await this.storage.delete(stored.key);
+      throw err;
+    }
+
+    const oldImageId = user.profilePictureImageId;
+    if (oldImageId) {
+      const oldImage = await this.prisma.image.findUnique({ where: { id: oldImageId } });
+      if (oldImage && oldImage.userId === userId) {
+        await this.storage.delete(oldImage.key);
+        await this.prisma.image.delete({ where: { id: oldImageId } });
+      }
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        profilePictureImageId: image.id,
+        profilePictureAvatarKey: null,
+      },
+    });
+
+    await this.auditService.log({
+      userId,
+      action: 'PROFILE_PICTURE_UPLOADED',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+      metadata: { imageId: image.id, sizeBytes: processed.sizeBytes },
+    });
+
+    return this.toSettings(updated);
+  }
+
+  async deleteProfilePicture(userId: string, ctx: AuthContext): Promise<SettingsResponse> {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException({
+        code: 'AUTH_INVALID',
+        message: 'Invalid account',
+      });
+    }
+
+    if (user.profilePictureImageId) {
+      const image = await this.prisma.image.findUnique({
+        where: { id: user.profilePictureImageId },
+      });
+      if (image && image.userId === userId) {
+        await this.storage.delete(image.key);
+        await this.prisma.image.delete({ where: { id: image.id } });
+      }
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        profilePictureImageId: null,
+        profilePictureAvatarKey: user.profilePictureAvatarKey ?? 'avatar-01',
+      },
+    });
+
+    await this.auditService.log({
+      userId,
+      action: 'PROFILE_PICTURE_DELETED',
+      ipAddress: ctx.ipAddress ?? null,
+      userAgent: ctx.userAgent ?? null,
+    });
+
+    return this.toSettings(updated);
+  }
+
   private toSettings(user: {
     id: string;
     email: string;
@@ -188,6 +292,9 @@ export class SettingsService {
       pushNotificationsEnabled: user.pushNotificationsEnabled,
       profilePictureImageId: user.profilePictureImageId,
       profilePictureAvatarKey: user.profilePictureAvatarKey,
+      profilePictureUrl: user.profilePictureImageId
+        ? `/api/v1/images/${user.profilePictureImageId}`
+        : null,
     };
   }
 }

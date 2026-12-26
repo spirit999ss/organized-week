@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module';
+import { ImagesModule } from './images/images.module';
 import { SettingsModule } from './settings/settings.module';
 import configuration from './shared/config/configuration';
 import { HealthModule } from './shared/health/health.module';
@@ -19,6 +20,7 @@ import { SharedModule } from './shared/shared.module';
     AuthModule,
     JobsModule,
     SettingsModule,
+    ImagesModule,
   ],
 })
 export class AppModule {}

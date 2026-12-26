@@ -1,8 +1,8 @@
-﻿import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import * as cookieParser from 'cookie-parser';
-import * as request from 'supertest';
+import cookieParser from 'cookie-parser';
+import request from 'supertest';
 import { SessionCookieService } from '../shared/http/session-cookie.service';
 import { HttpExceptionFilter } from '../shared/http/http-exception.filter';
 import { PrismaService } from '../shared/prisma/prisma.service';
