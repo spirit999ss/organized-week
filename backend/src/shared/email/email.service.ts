@@ -1,6 +1,7 @@
 ﻿import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
+
+import { ConfigService } from '@nestjs/config';
 
 export interface VerificationEmailPayload {
   to: string;
@@ -45,30 +46,51 @@ export class EmailService {
 
   async sendVerificationEmail(payload: VerificationEmailPayload): Promise<void> {
     const frontendUrl = this.configService.get<string>('frontendUrl') ?? 'http://localhost:3001';
-    const verifyUrl = `${frontendUrl}/verify-email?token=${encodeURIComponent(payload.token)}`;
+
     const lang = this.normalizeLanguage(payload.language);
+
+    const verifyUrl = `${frontendUrl}/${lang}/auth/verify-email?token=${encodeURIComponent(payload.token)}`;
+
     const subject = lang === 'es' ? 'Verifica tu correo electrónico' : 'Verify your email address';
+
     const text =
       lang === 'es'
         ? `Hola ${payload.firstName},\n\nVerifica tu correo usando este enlace: ${verifyUrl}`
         : `Hi ${payload.firstName},\n\nVerify your email using this link: ${verifyUrl}`;
-    await this.sendEmail({ to: payload.to, subject, text, language: lang });
+
+    await this.sendEmail({
+      to: payload.to,
+      subject,
+      text,
+      language: lang,
+    });
   }
 
   async sendPasswordResetEmail(payload: PasswordResetEmailPayload): Promise<void> {
     const frontendUrl = this.configService.get<string>('frontendUrl') ?? 'http://localhost:3001';
-    const resetUrl = `${frontendUrl}/reset-password?token=${encodeURIComponent(payload.token)}`;
+
     const lang = this.normalizeLanguage(payload.language);
+
+    const resetUrl = `${frontendUrl}/${lang}/auth/reset-password?token=${encodeURIComponent(payload.token)}`;
+
     const subject = lang === 'es' ? 'Restablece tu contraseña' : 'Reset your password';
+
     const text =
       lang === 'es'
         ? `Hola ${payload.firstName},\n\nRestablece tu contraseña usando este enlace: ${resetUrl}`
         : `Hi ${payload.firstName},\n\nReset your password using this link: ${resetUrl}`;
-    await this.sendEmail({ to: payload.to, subject, text, language: lang });
+
+    await this.sendEmail({
+      to: payload.to,
+      subject,
+      text,
+      language: lang,
+    });
   }
 
   async sendSecurityAlertEmail(payload: SecurityAlertEmailPayload): Promise<void> {
     const lang = this.normalizeLanguage(payload.language);
+
     const subjectMap: Record<
       SecurityAlertEmailPayload['event'],
       Record<SupportedLanguage, string>
@@ -86,12 +108,20 @@ export class EmailService {
         es: 'Inicio de sesión en nuevo dispositivo',
       },
     };
+
     const subject = subjectMap[payload.event][lang];
+
     const text =
       lang === 'es'
         ? `Hola ${payload.firstName},\n\nSe detectó la siguiente actividad de seguridad: ${payload.event}.`
         : `Hi ${payload.firstName},\n\nSecurity activity was detected: ${payload.event}.`;
-    await this.sendEmail({ to: payload.to, subject, text, language: lang });
+
+    await this.sendEmail({
+      to: payload.to,
+      subject,
+      text,
+      language: lang,
+    });
   }
 
   private async sendEmail(params: {
@@ -101,6 +131,7 @@ export class EmailService {
     language: SupportedLanguage;
   }): Promise<void> {
     const from = this.getFromAddress();
+
     if (!from || !this.sesClient) {
       this.logger.log(
         `[DEV EMAIL] to=${params.to} subject="${params.subject}" lang=${params.language} body=${params.text}`,
