@@ -1,4 +1,5 @@
-﻿import { PrismaService } from '../prisma/prisma.service';
+import type { NotificationService } from '../notifications/notification.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { JobsService } from './jobs.service';
 
 describe('JobsService', () => {
@@ -16,7 +17,10 @@ describe('JobsService', () => {
         deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
     };
-    service = new JobsService(prisma as unknown as PrismaService);
+    service = new JobsService(
+      prisma as unknown as PrismaService,
+      { create: jest.fn() } as unknown as NotificationService,
+    );
   });
 
   it('expireUnverifiedAccounts deletes old unverified users', async () => {
