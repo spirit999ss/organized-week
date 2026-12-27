@@ -44,6 +44,7 @@ model User {
 
   @@index([status], name: "ix_users_status")
   @@map("users")
+  tasks                   Task[]
 }
 
 model Session {
@@ -281,4 +282,40 @@ model HabitRecord {
   @@unique([habitId, date], name: "uq_habit_records_habit_date")
   @@index([habitId], name: "ix_habit_records_habit_id")
   @@map("habit_records")
+}
+
+model Task {
+  id            String    @id @default(uuid()) @db.Uuid
+  userId        String    @map("user_id") @db.Uuid
+  title         String    @db.VarChar(255)
+  description   String?   @db.Text
+  startDate     DateTime  @map("start_date") @db.Date
+  dueDate       DateTime  @map("due_date") @db.Date
+  scheduledDate DateTime  @map("scheduled_date") @db.Date
+  priority      String    @db.VarChar(10)
+  completedAt   DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtasks TaskSubtask[]
+
+  @@index([userId], name: "ix_tasks_user_id")
+  @@index([scheduledDate], name: "ix_tasks_scheduled_date")
+  @@map("tasks")
+}
+
+model TaskSubtask {
+  id          String    @id @default(uuid()) @db.Uuid
+  taskId      String    @map("task_id") @db.Uuid
+  name        String    @db.VarChar(255)
+  position    Int       @default(0)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId], name: "ix_task_subtasks_task_id")
+  @@map("task_subtasks")
 }

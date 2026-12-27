@@ -7,6 +7,17 @@ const UNVERIFIED_ACCOUNT_TTL_MS = 24 * 60 * 60 * 1000;
 const SESSION_INACTIVITY_MS = 7 * 24 * 60 * 60 * 1000;
 const GOAL_APPROACHING_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+function localTodayFor(tz: string | null | undefined): string {
+  const safeTz = tz && tz.length > 0 ? tz : 'UTC';
+  const fmt = new Intl.DateTimeFormat('en-CA', {
+    timeZone: safeTz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  });
+  return fmt.format(new Date());
+}
+
 @Injectable()
 export class JobsService {
   private readonly logger = new Logger(JobsService.name);
@@ -99,5 +110,25 @@ export class JobsService {
         metadata: { goalId: goal.id, goalName: goal.name },
       });
     }
+  }
+
+  @Cron(CronExpression.EVERY_HOUR)
+  async rescheduleOverdueTasks(): Promise<void> {
+    const users = await this.prisma.user.findMany({
+      where: { tasks: { some: { completedAt: null } } },
+      select: { id: true, timezone: true },
+    });
+    let moved = 0;
+    for (const u of users) {
+      const localTodayStr = localTodayFor(u.timezone);
+      const localToday = new Date(localTodayStr + 'T00:00:00.000Z');
+      const tomorrow = new Date(localToday.getTime() + 86_400_000);
+      const res = await this.prisma.task.updateMany({
+        where: { userId: u.id, completedAt: null, scheduledDate: { lt: localToday } },
+        data: { scheduledDate: tomorrow },
+      });
+      moved += res.count;
+    }
+    if (moved > 0) this.logger.log(`Rescheduled ${moved} overdue tasks`);
   }
 }

@@ -5,20 +5,25 @@ import { JobsService } from './jobs.service';
 describe('JobsService', () => {
   let service: JobsService;
   let prisma: {
-    user: { deleteMany: jest.Mock };
+    user: { deleteMany: jest.Mock; findMany: jest.Mock };
     session: { updateMany: jest.Mock; deleteMany: jest.Mock };
     goal: { findMany: jest.Mock };
+    task: { updateMany: jest.Mock };
   };
   let notificationService: { create: jest.Mock };
 
   beforeEach(() => {
     prisma = {
-      user: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      user: {
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+        findMany: jest.fn().mockResolvedValue([]),
+      },
       session: {
         updateMany: jest.fn().mockResolvedValue({ count: 0 }),
         deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       },
       goal: { findMany: jest.fn().mockResolvedValue([]) },
+      task: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
     };
     notificationService = { create: jest.fn().mockResolvedValue(undefined) };
     service = new JobsService(
@@ -98,6 +103,18 @@ describe('JobsService', () => {
         where: expect.objectContaining({
           status: { not: 'COMPLETED' },
         }),
+      }),
+    );
+  });
+
+  it('rescheduleOverdueTasks moves overdue incomplete tasks per user local timezone', async () => {
+    prisma.user.findMany.mockResolvedValue([{ id: 'user-id', timezone: 'UTC' }]);
+    prisma.task.updateMany.mockResolvedValue({ count: 2 });
+    await service.rescheduleOverdueTasks();
+    expect(prisma.task.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ userId: 'user-id', completedAt: null }),
+        data: expect.objectContaining({ scheduledDate: expect.any(Date) }),
       }),
     );
   });
