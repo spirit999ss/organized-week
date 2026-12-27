@@ -88,7 +88,8 @@
       "registerCta": "Crear cuenta",
       "accountCta": "Mi cuenta",
       "settingsCta": "Configuración",
-      "goalsCta": "Metas"
+      "goalsCta": "Metas",
+      "visionCta": "Tablero"
     }
   },
   "account": {
@@ -136,7 +137,8 @@
       }
     },
     "goalsLink": "Metas",
-    "settingsLink": "Configuración"
+    "settingsLink": "Configuración",
+    "visionLink": "Tablero"
   },
   "settings": {
     "title": "Configuración",
@@ -254,6 +256,82 @@
       "errors": {
         "notFound": "Meta no encontrada",
         "toggleFailed": "No se pudo actualizar la subtarea"
+      }
+    }
+  },
+  "vision": {
+    "title": "Tablero de visión",
+    "newVisualGoal": "Nueva meta visual",
+    "loading": "Cargando...",
+    "empty": "Tu tablero está vacío. Añade tu primera meta visual.",
+    "back": "Volver al tablero",
+    "home": "Inicio",
+    "views": {
+      "carousel": "Carrusel",
+      "grid": "Cuadrícula"
+    },
+    "autoplay": {
+      "label": "Reproducción automática",
+      "on": "Activada",
+      "off": "Desactivada"
+    },
+    "completedSection": "Completadas",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "stats": {
+      "total": "Total",
+      "completed": "Completadas",
+      "inProgress": "En progreso",
+      "overall": "Global"
+    },
+    "status": {
+      "NOT_STARTED": "Sin empezar",
+      "IN_PROGRESS": "En progreso",
+      "COMPLETED": "Completada"
+    },
+    "form": {
+      "title": "Nueva meta visual",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descripción (opcional)",
+      "targetDateLabel": "Fecha objetivo (opcional)",
+      "linkedGoalLabel": "Meta vinculada",
+      "linkedGoalPlaceholder": "Selecciona una meta",
+      "imageLabel": "Imagen",
+      "imageHint": "JPG, PNG, WebP, GIF o SVG hasta 20 MB",
+      "submit": "Crear",
+      "submitting": "Creando...",
+      "cancel": "Cancelar",
+      "noGoals": "Necesitas al menos una meta para crear una meta visual.",
+      "createGoalFirst": "Crea una meta primero",
+      "errors": {
+        "required": "Título, imagen y meta vinculada son obligatorios",
+        "unknown": "Algo salió mal. Intenta de nuevo."
+      }
+    },
+    "detail": {
+      "progress": "Progreso",
+      "status": "Estado",
+      "targetDate": "Fecha objetivo",
+      "linkedGoal": "Meta vinculada",
+      "edit": "Editar",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "cancel": "Cancelar",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descripción",
+      "targetDateLabel": "Fecha objetivo",
+      "linkedGoalLabel": "Meta vinculada",
+      "replaceImage": "Reemplazar imagen",
+      "replacing": "Reemplazando...",
+      "delete": "Eliminar",
+      "deleting": "Eliminando...",
+      "deleteConfirm": "¿Eliminar esta meta visual permanentemente? No se puede deshacer.",
+      "noImage": "Sin imagen",
+      "errors": {
+        "notFound": "Meta visual no encontrada",
+        "unknown": "Algo salió mal. Intenta de nuevo."
       }
     }
   }
