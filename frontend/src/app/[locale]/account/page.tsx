@@ -134,6 +134,9 @@ export default function AccountPage() {
           <Link href="/vision" className="text-sm underline">
             {t('visionLink')}
           </Link>
+          <Link href="/habits" className="text-sm underline">
+            {t('habitsLink')}
+          </Link>
           <Link href="/settings" className="text-sm underline">
             {t('settingsLink')}
           </Link>
