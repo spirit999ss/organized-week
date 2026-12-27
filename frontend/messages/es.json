@@ -89,7 +89,8 @@
       "accountCta": "Mi cuenta",
       "settingsCta": "Configuración",
       "goalsCta": "Metas",
-      "visionCta": "Tablero"
+      "visionCta": "Tablero",
+      "habitsCta": "Hábitos"
     }
   },
   "account": {
@@ -138,7 +139,8 @@
     },
     "goalsLink": "Metas",
     "settingsLink": "Configuración",
-    "visionLink": "Tablero"
+    "visionLink": "Tablero",
+    "habitsLink": "Hábitos"
   },
   "settings": {
     "title": "Configuración",
@@ -332,6 +334,95 @@
       "errors": {
         "notFound": "Meta visual no encontrada",
         "unknown": "Algo salió mal. Intenta de nuevo."
+      }
+    }
+  },
+  "habits": {
+    "title": "Hábitos",
+    "newHabit": "Nuevo hábito",
+    "loading": "Cargando...",
+    "empty": "Aún no tienes hábitos. Crea el primero.",
+    "back": "Volver a hábitos",
+    "home": "Inicio",
+    "activeSection": "Activos",
+    "completedSection": "Completados",
+    "archivedSection": "Archivados",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "stats": {
+      "total": "Total",
+      "active": "Activos",
+      "completed": "Completados",
+      "overall": "Global"
+    },
+    "status": {
+      "ACTIVE": "Activo",
+      "COMPLETED": "Completado"
+    },
+    "recordStatus": {
+      "COMPLETED": "Completado",
+      "PARTIALLY_COMPLETED": "Parcial",
+      "NONE": "Sin marcar"
+    },
+    "weekdaysShort": [
+      "Dom",
+      "Lun",
+      "Mar",
+      "Mié",
+      "Jue",
+      "Vie",
+      "Sáb"
+    ],
+    "mandatory": "Obligatorio",
+    "form": {
+      "title": "Nuevo hábito",
+      "nameLabel": "Nombre",
+      "descriptionLabel": "Descripción (opcional)",
+      "targetQuantityLabel": "Cantidad objetivo (opcional)",
+      "unitLabel": "Unidad (opcional)",
+      "targetDurationLabel": "Duración objetivo en días (opcional)",
+      "startDateLabel": "Fecha de inicio",
+      "weekdaysLabel": "Días programados",
+      "mandatoryLabel": "Obligatorio",
+      "subtasksLabel": "Subtareas (informativas, opcional)",
+      "subtaskPlaceholder": "Nombre de la subtarea",
+      "addSubtask": "Añadir subtarea",
+      "removeSubtask": "Quitar",
+      "submit": "Crear hábito",
+      "submitting": "Creando...",
+      "cancel": "Cancelar",
+      "errors": {
+        "required": "Nombre, fecha de inicio y al menos un día son obligatorios",
+        "weekdaysRequired": "Selecciona al menos un día",
+        "unknown": "Algo salió mal. Intenta de nuevo."
+      }
+    },
+    "detail": {
+      "progress": "Progreso",
+      "status": "Estado",
+      "startDate": "Fecha de inicio",
+      "targetDuration": "Duración objetivo",
+      "days": "días",
+      "scheduledWeekdays": "Días programados",
+      "mandatory": "Obligatorio",
+      "subtasks": "Subtareas",
+      "noSubtasks": "Sin subtareas",
+      "calendar": "Calendario",
+      "noWindow": "Este hábito aún no tiene días programados.",
+      "edit": "Editar",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "cancel": "Cancelar",
+      "archive": "Archivar",
+      "archiving": "Archivando...",
+      "delete": "Eliminar",
+      "deleting": "Eliminando...",
+      "deleteConfirm": "¿Eliminar este hábito permanentemente? Se perderán todos los registros.",
+      "archivedBanner": "Este hábito está archivado.",
+      "errors": {
+        "notFound": "Hábito no encontrado",
+        "unknown": "Algo salió mal. Intenta de nuevo.",
+        "futureDate": "No puedes marcar una fecha futura"
       }
     }
   }

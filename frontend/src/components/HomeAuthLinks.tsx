@@ -19,6 +19,9 @@ export function HomeAuthLinks() {
           <Link href="/vision" className="rounded border border-neutral-300 px-4 py-2 text-sm">
             {t('visionCta')}
           </Link>
+          <Link href="/habits" className="rounded border border-neutral-300 px-4 py-2 text-sm">
+            {t('habitsCta')}
+          </Link>
           <Link href="/settings" className="rounded border border-neutral-300 px-4 py-2 text-sm">
             {t('settingsCta')}
           </Link>

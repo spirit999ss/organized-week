@@ -89,7 +89,8 @@
       "accountCta": "My account",
       "settingsCta": "Settings",
       "goalsCta": "Goals",
-      "visionCta": "Vision Board"
+      "visionCta": "Vision Board",
+      "habitsCta": "Habits"
     }
   },
   "account": {
@@ -138,7 +139,8 @@
     },
     "goalsLink": "Goals",
     "settingsLink": "Settings",
-    "visionLink": "Vision Board"
+    "visionLink": "Vision Board",
+    "habitsLink": "Habits"
   },
   "settings": {
     "title": "Settings",
@@ -332,6 +334,95 @@
       "errors": {
         "notFound": "Visual goal not found",
         "unknown": "Something went wrong. Please try again."
+      }
+    }
+  },
+  "habits": {
+    "title": "Habits",
+    "newHabit": "New habit",
+    "loading": "Loading...",
+    "empty": "No habits yet. Create your first one.",
+    "back": "Back to habits",
+    "home": "Home",
+    "activeSection": "Active",
+    "completedSection": "Completed",
+    "archivedSection": "Archived",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "stats": {
+      "total": "Total",
+      "active": "Active",
+      "completed": "Completed",
+      "overall": "Overall"
+    },
+    "status": {
+      "ACTIVE": "Active",
+      "COMPLETED": "Completed"
+    },
+    "recordStatus": {
+      "COMPLETED": "Completed",
+      "PARTIALLY_COMPLETED": "Partial",
+      "NONE": "Not marked"
+    },
+    "weekdaysShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "mandatory": "Mandatory",
+    "form": {
+      "title": "New habit",
+      "nameLabel": "Name",
+      "descriptionLabel": "Description (optional)",
+      "targetQuantityLabel": "Target quantity (optional)",
+      "unitLabel": "Unit (optional)",
+      "targetDurationLabel": "Target duration in days (optional)",
+      "startDateLabel": "Start date",
+      "weekdaysLabel": "Scheduled weekdays",
+      "mandatoryLabel": "Mandatory",
+      "subtasksLabel": "Subtasks (informational, optional)",
+      "subtaskPlaceholder": "Subtask name",
+      "addSubtask": "Add subtask",
+      "removeSubtask": "Remove",
+      "submit": "Create habit",
+      "submitting": "Creating...",
+      "cancel": "Cancel",
+      "errors": {
+        "required": "Name, start date and at least one weekday are required",
+        "weekdaysRequired": "Select at least one weekday",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "detail": {
+      "progress": "Progress",
+      "status": "Status",
+      "startDate": "Start date",
+      "targetDuration": "Target duration",
+      "days": "days",
+      "scheduledWeekdays": "Scheduled weekdays",
+      "mandatory": "Mandatory",
+      "subtasks": "Subtasks",
+      "noSubtasks": "No subtasks",
+      "calendar": "Calendar",
+      "noWindow": "This habit has no scheduled days yet.",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "archive": "Archive",
+      "archiving": "Archiving...",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "deleteConfirm": "Delete this habit permanently? All records will be lost.",
+      "archivedBanner": "This habit is archived.",
+      "errors": {
+        "notFound": "Habit not found",
+        "unknown": "Something went wrong. Please try again.",
+        "futureDate": "You cannot mark a future date"
       }
     }
   }
