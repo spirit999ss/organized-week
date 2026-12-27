@@ -90,7 +90,8 @@
       "settingsCta": "Settings",
       "goalsCta": "Goals",
       "visionCta": "Vision Board",
-      "habitsCta": "Habits"
+      "habitsCta": "Habits",
+      "tasksCta": "Tasks"
     }
   },
   "account": {
@@ -140,7 +141,8 @@
     "goalsLink": "Goals",
     "settingsLink": "Settings",
     "visionLink": "Vision Board",
-    "habitsLink": "Habits"
+    "habitsLink": "Habits",
+    "tasksLink": "Tasks"
   },
   "settings": {
     "title": "Settings",
@@ -423,6 +425,83 @@
         "notFound": "Habit not found",
         "unknown": "Something went wrong. Please try again.",
         "futureDate": "You cannot mark a future date"
+      }
+    }
+  },
+  "tasks": {
+    "title": "Tasks",
+    "newTask": "New task",
+    "loading": "Loading...",
+    "empty": "No tasks yet. Create your first one.",
+    "back": "Back to tasks",
+    "home": "Home",
+    "views": {
+      "list": "List",
+      "weekly": "Weekly"
+    },
+    "filter": {
+      "all": "All",
+      "pending": "Pending",
+      "completed": "Completed"
+    },
+    "completedSection": "Completed",
+    "weekStart": "Week of {date}",
+    "prev": "Previous week",
+    "next": "Next week",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "priority": {
+      "HIGH": "High",
+      "MEDIUM": "Medium",
+      "LOW": "Low"
+    },
+    "overdue": "Overdue",
+    "form": {
+      "title": "New task",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description (optional)",
+      "startDateLabel": "Start date",
+      "dueDateLabel": "Due date",
+      "scheduledDateLabel": "Scheduled date",
+      "priorityLabel": "Priority",
+      "subtasksLabel": "Subtasks (optional)",
+      "subtaskPlaceholder": "Subtask name",
+      "addSubtask": "Add subtask",
+      "removeSubtask": "Remove",
+      "submit": "Create task",
+      "submitting": "Creating...",
+      "cancel": "Cancel",
+      "errors": {
+        "required": "Title, dates and priority are required",
+        "invalidDateRange": "Due date must be on or after start date",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "detail": {
+      "progress": "Progress",
+      "status": "Status",
+      "startDate": "Start date",
+      "dueDate": "Due date",
+      "scheduledDate": "Scheduled date",
+      "priority": "Priority",
+      "subtasks": "Subtasks",
+      "noSubtasks": "This task has no subtasks.",
+      "complete": "Mark completed",
+      "completing": "Completing...",
+      "uncomplete": "Mark pending",
+      "uncompleting": "Uncompleting...",
+      "reprogram": "Reprogram",
+      "reprogramLabel": "New scheduled date",
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "delete": "Delete task",
+      "deleting": "Deleting...",
+      "deleteConfirm": "Delete this task permanently? Subtasks will be lost.",
+      "autoCompleteNote": "This task completes automatically when all subtasks are done.",
+      "errors": {
+        "notFound": "Task not found",
+        "unknown": "Something went wrong. Please try again."
       }
     }
   }

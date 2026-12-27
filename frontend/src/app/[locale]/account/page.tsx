@@ -137,6 +137,9 @@ export default function AccountPage() {
           <Link href="/habits" className="text-sm underline">
             {t('habitsLink')}
           </Link>
+          <Link href="/tasks" className="text-sm underline">
+            {t('tasksLink')}
+          </Link>
           <Link href="/settings" className="text-sm underline">
             {t('settingsLink')}
           </Link>

@@ -90,7 +90,8 @@
       "settingsCta": "Configuración",
       "goalsCta": "Metas",
       "visionCta": "Tablero",
-      "habitsCta": "Hábitos"
+      "habitsCta": "Hábitos",
+      "tasksCta": "Tareas"
     }
   },
   "account": {
@@ -140,7 +141,8 @@
     "goalsLink": "Metas",
     "settingsLink": "Configuración",
     "visionLink": "Tablero",
-    "habitsLink": "Hábitos"
+    "habitsLink": "Hábitos",
+    "tasksLink": "Tareas"
   },
   "settings": {
     "title": "Configuración",
@@ -423,6 +425,83 @@
         "notFound": "Hábito no encontrado",
         "unknown": "Algo salió mal. Intenta de nuevo.",
         "futureDate": "No puedes marcar una fecha futura"
+      }
+    }
+  },
+  "tasks": {
+    "title": "Tareas",
+    "newTask": "Nueva tarea",
+    "loading": "Cargando...",
+    "empty": "Aún no tienes tareas. Crea la primera.",
+    "back": "Volver a tareas",
+    "home": "Inicio",
+    "views": {
+      "list": "Lista",
+      "weekly": "Semanal"
+    },
+    "filter": {
+      "all": "Todas",
+      "pending": "Pendientes",
+      "completed": "Completadas"
+    },
+    "completedSection": "Completadas",
+    "weekStart": "Semana de {date}",
+    "prev": "Semana anterior",
+    "next": "Semana siguiente",
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "priority": {
+      "HIGH": "Alta",
+      "MEDIUM": "Media",
+      "LOW": "Baja"
+    },
+    "overdue": "Vencida",
+    "form": {
+      "title": "Nueva tarea",
+      "titleLabel": "Título",
+      "descriptionLabel": "Descripción (opcional)",
+      "startDateLabel": "Fecha de inicio",
+      "dueDateLabel": "Fecha límite",
+      "scheduledDateLabel": "Fecha programada",
+      "priorityLabel": "Prioridad",
+      "subtasksLabel": "Subtareas (opcional)",
+      "subtaskPlaceholder": "Nombre de la subtarea",
+      "addSubtask": "Añadir subtarea",
+      "removeSubtask": "Quitar",
+      "submit": "Crear tarea",
+      "submitting": "Creando...",
+      "cancel": "Cancelar",
+      "errors": {
+        "required": "Título, fechas y prioridad son obligatorios",
+        "invalidDateRange": "La fecha límite debe ser igual o posterior al inicio",
+        "unknown": "Algo salió mal. Intenta de nuevo."
+      }
+    },
+    "detail": {
+      "progress": "Progreso",
+      "status": "Estado",
+      "startDate": "Fecha de inicio",
+      "dueDate": "Fecha límite",
+      "scheduledDate": "Fecha programada",
+      "priority": "Prioridad",
+      "subtasks": "Subtareas",
+      "noSubtasks": "Esta tarea no tiene subtareas.",
+      "complete": "Marcar completada",
+      "completing": "Completando...",
+      "uncomplete": "Marcar pendiente",
+      "uncompleting": "Desmarcando...",
+      "reprogram": "Reprogramar",
+      "reprogramLabel": "Nueva fecha programada",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "cancel": "Cancelar",
+      "delete": "Eliminar tarea",
+      "deleting": "Eliminando...",
+      "deleteConfirm": "¿Eliminar esta tarea permanentemente? Se perderán las subtareas.",
+      "autoCompleteNote": "Esta tarea se completa automáticamente al completar todas las subtareas.",
+      "errors": {
+        "notFound": "Tarea no encontrada",
+        "unknown": "Algo salió mal. Intenta de nuevo."
       }
     }
   }
