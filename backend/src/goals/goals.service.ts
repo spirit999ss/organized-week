@@ -3,6 +3,7 @@ import type { AuthContext } from '../auth/auth.service';
 import { AuditService } from '../shared/audit/audit.service';
 import { NotificationService } from '../shared/notifications/notification.service';
 import { PrismaService } from '../shared/prisma/prisma.service';
+import { S3StorageAdapter } from '../shared/storage/s3-storage.adapter';
 import type { CreateGoalDto } from './dto/create-goal.dto';
 import type { CreateSubtaskDto } from './dto/create-subtask.dto';
 import type { ListGoalsDto } from './dto/list-goals.dto';
@@ -30,6 +31,7 @@ export class GoalsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly notificationService: NotificationService,
+    private readonly storage: S3StorageAdapter,
   ) {}
 
   async create(userId: string, dto: CreateGoalDto, ctx: AuthContext): Promise<GoalResponse> {
@@ -191,6 +193,13 @@ export class GoalsService {
   }
 
   async remove(userId: string, goalId: string, ctx: AuthContext): Promise<void> {
+    // Collect image keys of linked visual goals before DB cascade removes them.
+    const visualGoals = await this.prisma.visualGoal.findMany({
+      where: { goalId, userId },
+      include: { image: true },
+    });
+    const imageKeys = visualGoals.map((vg) => vg.image?.key).filter((k): k is string => !!k);
+
     const result = await this.prisma.goal.deleteMany({
       where: { id: goalId, userId },
     });
@@ -199,6 +208,10 @@ export class GoalsService {
         code: 'GOAL_NOT_FOUND',
         message: 'Goal not found',
       });
+    }
+
+    for (const key of imageKeys) {
+      await this.storage.delete(key);
     }
 
     await this.auditService.log({

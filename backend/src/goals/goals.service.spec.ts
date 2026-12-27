@@ -2,6 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { AuditService } from '../shared/audit/audit.service';
 import { NotificationService } from '../shared/notifications/notification.service';
 import { PrismaService } from '../shared/prisma/prisma.service';
+import { S3StorageAdapter } from '../shared/storage/s3-storage.adapter';
 import { GoalsService } from './goals.service';
 
 const ctx = { ipAddress: '127.0.0.1', userAgent: 'jest' };
@@ -44,9 +45,11 @@ describe('GoalsService', () => {
     };
     goalSubtask: { create: jest.Mock; update: jest.Mock };
     $transaction: jest.Mock;
+    visualGoal: { findMany: jest.Mock };
   };
   let auditService: { log: jest.Mock };
   let notificationService: { create: jest.Mock };
+  let storage: { delete: jest.Mock; save: jest.Mock; getPresignedGetUrl: jest.Mock };
 
   beforeEach(() => {
     prisma = {
@@ -62,6 +65,7 @@ describe('GoalsService', () => {
         create: jest.fn(),
         update: jest.fn().mockResolvedValue({}),
       },
+      visualGoal: { findMany: jest.fn().mockResolvedValue([]) },
       $transaction: jest.fn((arg: unknown) => {
         if (Array.isArray(arg)) return Promise.all(arg);
         if (typeof arg === 'function') {
@@ -72,10 +76,16 @@ describe('GoalsService', () => {
     };
     auditService = { log: jest.fn().mockResolvedValue(undefined) };
     notificationService = { create: jest.fn().mockResolvedValue(undefined) };
+    storage = {
+      delete: jest.fn().mockResolvedValue(undefined),
+      save: jest.fn(),
+      getPresignedGetUrl: jest.fn(),
+    };
     service = new GoalsService(
       prisma as unknown as PrismaService,
       auditService as unknown as AuditService,
       notificationService as unknown as NotificationService,
+      storage as unknown as S3StorageAdapter,
     );
   });
 
@@ -236,6 +246,26 @@ describe('GoalsService', () => {
       await expect(service.remove('user-id', 'missing', ctx)).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+
+    it('deletes S3 images for linked visual goals', async () => {
+      prisma.goal.deleteMany.mockResolvedValue({ count: 1 });
+      prisma.visualGoal.findMany.mockResolvedValue([
+        { id: 'vg-1', image: { id: 'img-1', key: 'users/user-id/a.jpg' } },
+        { id: 'vg-2', image: null },
+        { id: 'vg-3', image: { id: 'img-2', key: 'users/user-id/b.jpg' } },
+      ]);
+
+      await service.remove('user-id', 'goal-1', ctx);
+
+      expect(prisma.visualGoal.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { goalId: 'goal-1', userId: 'user-id' },
+        }),
+      );
+      expect(storage.delete).toHaveBeenCalledTimes(2);
+      expect(storage.delete).toHaveBeenCalledWith('users/user-id/a.jpg');
+      expect(storage.delete).toHaveBeenCalledWith('users/user-id/b.jpg');
     });
   });
 

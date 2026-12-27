@@ -39,6 +39,7 @@ model User {
   loginAttemptTokens      LoginAttemptToken[]
   Image                   Image[]
   goals                   Goal[]
+  visualGoals             VisualGoal[]
 
   @@index([status], name: "ix_users_status")
   @@map("users")
@@ -160,7 +161,9 @@ model Image {
   height    Int?
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  visualGoalId String?     @unique @map("visual_goal_id") @db.Uuid
+  visualGoal   VisualGoal? @relation(fields: [visualGoalId], references: [id], onDelete: Cascade)
 
   @@index([userId], name: "ix_images_user_id")
   @@map("images")
@@ -180,8 +183,9 @@ model Goal {
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subtasks GoalSubtask[]
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtasks   GoalSubtask[]
+  VisualGoal VisualGoal[]
 
   @@index([userId], name: "ix_goals_user_id")
   @@index([deadline], name: "ix_goals_deadline")
@@ -206,4 +210,23 @@ model GoalSubtask {
   @@index([goalId], name: "ix_goal_subtasks_goal_id")
   @@index([parentSubtaskId], name: "ix_goal_subtasks_parent_subtask_id")
   @@map("goal_subtasks")
+}
+
+model VisualGoal {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  goalId      String    @map("goal_id") @db.Uuid
+  title       String    @db.VarChar(255)
+  description String?   @db.Text
+  targetDate  DateTime? @map("target_date") @db.Date
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal  Goal   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  image Image?
+
+  @@index([userId], name: "ix_visual_goals_user_id")
+  @@index([goalId], name: "ix_visual_goals_goal_id")
+  @@map("visual_goals")
 }
