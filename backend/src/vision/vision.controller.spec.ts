@@ -140,9 +140,10 @@ describe('VisionController (e2e)', () => {
       .set('Cookie', ['ow_session=raw-token'])
       .field('title', 'Launch')
       .field('linkedGoalId', uuid1)
-      .attach('file', Buffer.from('fake-image'), 'photo.jpg')
-      ;
-    if (res.status !== 201) { console.error("POST_201_BODY:", JSON.stringify(res.body)); }
+      .attach('file', Buffer.from('fake-image'), 'photo.jpg');
+    if (res.status !== 201) {
+      console.error('POST_201_BODY:', JSON.stringify(res.body));
+    }
     expect(res.status).toBe(201);
 
     expect(res.body.data.id).toBe(uuid1);
