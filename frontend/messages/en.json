@@ -88,7 +88,8 @@
       "registerCta": "Create account",
       "accountCta": "My account",
       "settingsCta": "Settings",
-      "goalsCta": "Goals"
+      "goalsCta": "Goals",
+      "visionCta": "Vision Board"
     }
   },
   "account": {
@@ -136,7 +137,8 @@
       }
     },
     "goalsLink": "Goals",
-    "settingsLink": "Settings"
+    "settingsLink": "Settings",
+    "visionLink": "Vision Board"
   },
   "settings": {
     "title": "Settings",
@@ -254,6 +256,82 @@
       "errors": {
         "notFound": "Goal not found",
         "toggleFailed": "Could not update the subtask"
+      }
+    }
+  },
+  "vision": {
+    "title": "Vision Board",
+    "newVisualGoal": "New visual goal",
+    "loading": "Loading...",
+    "empty": "Your vision board is empty. Add your first visual goal.",
+    "back": "Back to vision board",
+    "home": "Home",
+    "views": {
+      "carousel": "Carousel",
+      "grid": "Grid"
+    },
+    "autoplay": {
+      "label": "Autoplay",
+      "on": "On",
+      "off": "Off"
+    },
+    "completedSection": "Completed",
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "prev": "Previous",
+    "next": "Next",
+    "stats": {
+      "total": "Total",
+      "completed": "Completed",
+      "inProgress": "In progress",
+      "overall": "Overall"
+    },
+    "status": {
+      "NOT_STARTED": "Not started",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed"
+    },
+    "form": {
+      "title": "New visual goal",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description (optional)",
+      "targetDateLabel": "Target date (optional)",
+      "linkedGoalLabel": "Linked goal",
+      "linkedGoalPlaceholder": "Select a goal",
+      "imageLabel": "Image",
+      "imageHint": "JPG, PNG, WebP, GIF, or SVG up to 20 MB",
+      "submit": "Create",
+      "submitting": "Creating...",
+      "cancel": "Cancel",
+      "noGoals": "You need at least one goal before creating a visual goal.",
+      "createGoalFirst": "Create a goal first",
+      "errors": {
+        "required": "Title, image, and linked goal are required",
+        "unknown": "Something went wrong. Please try again."
+      }
+    },
+    "detail": {
+      "progress": "Progress",
+      "status": "Status",
+      "targetDate": "Target date",
+      "linkedGoal": "Linked goal",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving...",
+      "cancel": "Cancel",
+      "titleLabel": "Title",
+      "descriptionLabel": "Description",
+      "targetDateLabel": "Target date",
+      "linkedGoalLabel": "Linked goal",
+      "replaceImage": "Replace image",
+      "replacing": "Replacing...",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "deleteConfirm": "Delete this visual goal permanently? This cannot be undone.",
+      "noImage": "No image",
+      "errors": {
+        "notFound": "Visual goal not found",
+        "unknown": "Something went wrong. Please try again."
       }
     }
   }

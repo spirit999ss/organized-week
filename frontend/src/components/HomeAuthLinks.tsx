@@ -13,37 +13,25 @@ export function HomeAuthLinks() {
     <div className="flex flex-wrap justify-center gap-3 pt-4">
       {user ? (
         <>
-          <Link
-            href="/goals"
-            className="rounded border border-neutral-300 px-4 py-2 text-sm"
-          >
+          <Link href="/goals" className="rounded border border-neutral-300 px-4 py-2 text-sm">
             {t('goalsCta')}
           </Link>
-          <Link
-            href="/settings"
-            className="rounded border border-neutral-300 px-4 py-2 text-sm"
-          >
+          <Link href="/vision" className="rounded border border-neutral-300 px-4 py-2 text-sm">
+            {t('visionCta')}
+          </Link>
+          <Link href="/settings" className="rounded border border-neutral-300 px-4 py-2 text-sm">
             {t('settingsCta')}
           </Link>
-          <Link
-            href="/account"
-            className="rounded bg-neutral-900 px-4 py-2 text-sm text-white"
-          >
+          <Link href="/account" className="rounded bg-neutral-900 px-4 py-2 text-sm text-white">
             {t('accountCta')}
           </Link>
         </>
       ) : (
         <>
-          <Link
-            href="/auth/login"
-            className="rounded border border-neutral-300 px-4 py-2 text-sm"
-          >
+          <Link href="/auth/login" className="rounded border border-neutral-300 px-4 py-2 text-sm">
             {t('loginCta')}
           </Link>
-          <Link
-            href="/auth/register"
-            className="rounded bg-neutral-900 px-4 py-2 text-sm text-white"
-          >
+          <Link href="/auth/register" className="rounded bg-neutral-900 px-4 py-2 text-sm text-white">
             {t('registerCta')}
           </Link>
         </>
