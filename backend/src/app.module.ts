@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AuthModule } from './auth/auth.module';
 import { GoalsModule } from './goals/goals.module';
+import { HabitsModule } from './habits/habits.module';
 import { ImagesModule } from './images/images.module';
 import { VisionModule } from './vision/vision.module';
 import { SettingsModule } from './settings/settings.module';
@@ -25,6 +26,8 @@ import { SharedModule } from './shared/shared.module';
     ImagesModule,
     GoalsModule,
     VisionModule,
+
+    HabitsModule,
   ],
 })
 export class AppModule {}

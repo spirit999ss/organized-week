@@ -40,6 +40,7 @@ model User {
   Image                   Image[]
   goals                   Goal[]
   visualGoals             VisualGoal[]
+  habits                  Habit[]
 
   @@index([status], name: "ix_users_status")
   @@map("users")
@@ -229,4 +230,55 @@ model VisualGoal {
   @@index([userId], name: "ix_visual_goals_user_id")
   @@index([goalId], name: "ix_visual_goals_goal_id")
   @@map("visual_goals")
+}
+
+model Habit {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @map("user_id") @db.Uuid
+  name               String    @db.VarChar(255)
+  description        String?   @db.Text
+  targetQuantity     Float?    @map("target_quantity")
+  unit               String?   @db.VarChar(50)
+  targetDurationDays Int?      @map("target_duration_days")
+  startDate          DateTime  @map("start_date") @db.Date
+  scheduledWeekdays  Int[]     @map("scheduled_weekdays")
+  mandatory          Boolean   @default(false)
+  archivedAt         DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtasks HabitSubtask[]
+  records  HabitRecord[]
+
+  @@index([userId], name: "ix_habits_user_id")
+  @@map("habits")
+}
+
+model HabitSubtask {
+  id        String   @id @default(uuid()) @db.Uuid
+  habitId   String   @map("habit_id") @db.Uuid
+  name      String   @db.VarChar(255)
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@index([habitId], name: "ix_habit_subtasks_habit_id")
+  @@map("habit_subtasks")
+}
+
+model HabitRecord {
+  id        String   @id @default(uuid()) @db.Uuid
+  habitId   String   @map("habit_id") @db.Uuid
+  date      DateTime @db.Date
+  status    String   @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  habit Habit @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date], name: "uq_habit_records_habit_date")
+  @@index([habitId], name: "ix_habit_records_habit_id")
+  @@map("habit_records")
 }
