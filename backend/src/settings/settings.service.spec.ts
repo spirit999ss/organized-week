@@ -47,7 +47,7 @@ describe('SettingsService', () => {
   };
 
   beforeEach(() => {
-    (prisma = {
+    prisma = {
       user: { findUnique: jest.fn(), update: jest.fn() },
       notification: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       visualGoal: {
@@ -65,7 +65,7 @@ describe('SettingsService', () => {
         findUnique: jest.fn(),
         delete: jest.fn().mockResolvedValue({}),
       },
-    } as any);
+    } as unknown as typeof prisma;
     auditService = { log: jest.fn().mockResolvedValue(undefined) };
     imageProcessor = { processProfilePicture: jest.fn() };
     storage = {
