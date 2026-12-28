@@ -1,18 +1,15 @@
-import { useTranslations } from 'next-intl';
-import { unstable_setRequestLocale } from 'next-intl/server';
-import { LocaleSwitcher } from '../../components/LocaleSwitcher';
 import { HomeAuthLinks } from '../../components/HomeAuthLinks';
+import { LocaleSwitcher } from '../../components/LocaleSwitcher';
+import { NotificationsBell } from '../../components/NotificationsBell';
 import { routing } from '../../i18n/routing';
+import { unstable_setRequestLocale } from 'next-intl/server';
+import { useTranslations } from 'next-intl';
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-export default function HomePage({
-  params: { locale },
-}: {
-  params: { locale: string };
-}) {
+export default function HomePage({ params: { locale } }: { params: { locale: string } }) {
   unstable_setRequestLocale(locale);
   const t = useTranslations('app');
 
@@ -23,9 +20,7 @@ export default function HomePage({
         <LocaleSwitcher />
       </div>
       <h1 className="text-4xl font-bold">{t('name')}</h1>
-      <p className="text-lg text-neutral-600 dark:text-neutral-400">
-        {t('tagline')}
-      </p>
+      <p className="text-lg text-neutral-600 dark:text-neutral-400">{t('tagline')}</p>
       <HomeAuthLinks />
     </main>
   );
