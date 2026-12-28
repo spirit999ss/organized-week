@@ -91,7 +91,8 @@
       "goalsCta": "Goals",
       "visionCta": "Vision Board",
       "habitsCta": "Habits",
-      "tasksCta": "Tasks"
+      "tasksCta": "Tasks",
+      "notificationsCta": "Notifications"
     }
   },
   "account": {
@@ -142,7 +143,8 @@
     "settingsLink": "Settings",
     "visionLink": "Vision Board",
     "habitsLink": "Habits",
-    "tasksLink": "Tasks"
+    "tasksLink": "Tasks",
+    "notificationsLink": "Notifications"
   },
   "settings": {
     "title": "Settings",
@@ -503,6 +505,32 @@
         "notFound": "Task not found",
         "unknown": "Something went wrong. Please try again."
       }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "loading": "Loading...",
+    "empty": "No notifications yet.",
+    "markAllRead": "Mark all as read",
+    "markingAllRead": "Marking...",
+    "markRead": "Mark as read",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "unread": "Unread",
+    "read": "Read",
+    "filter": {
+      "all": "All",
+      "unreadOnly": "Unread only"
+    },
+    "loadMore": "Load more",
+    "loadingMore": "Loading...",
+    "type": {
+      "GOAL_COMPLETED": "Goal completed",
+      "GOAL_DEADLINE_APPROACHING": "Goal deadline approaching",
+      "GOAL_OVERDUE": "Goal overdue",
+      "SECURITY_PASSWORD_CHANGED": "Password changed",
+      "SECURITY_PASSWORD_RESET": "Password reset",
+      "SECURITY_NEW_DEVICE_LOGIN": "New device login"
     }
   }
 }
