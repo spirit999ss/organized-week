@@ -144,13 +144,36 @@ export class SettingsService {
         });
         return res.count;
       }
-      case 'goals':
-      case 'vision':
-      case 'habits':
-      case 'tasks':
-        // Models for these modules land in M3-M6. In M2 this is a safe no-op;
-        // cascade Goals -> Vision (BR-SETTINGS-020) will be wired in M8.
-        return 0;
+      case 'goals': {
+        const visualGoals = await this.prisma.visualGoal.findMany({
+          where: { userId, goal: { userId } },
+          include: { image: true },
+        });
+        const imageKeys = visualGoals.map((vg) => vg.image?.key).filter((k): k is string => !!k);
+        const res = await this.prisma.goal.deleteMany({ where: { userId } });
+        for (const key of imageKeys) await this.storage.delete(key);
+        return res.count;
+      }
+      case 'vision': {
+        const visualGoals = await this.prisma.visualGoal.findMany({
+          where: { userId },
+          include: { image: true },
+        });
+        const imageKeys = visualGoals.map((vg) => vg.image?.key).filter((k): k is string => !!k);
+        const res = await this.prisma.visualGoal.deleteMany({
+          where: { userId },
+        });
+        for (const key of imageKeys) await this.storage.delete(key);
+        return res.count;
+      }
+      case 'habits': {
+        const res = await this.prisma.habit.deleteMany({ where: { userId } });
+        return res.count;
+      }
+      case 'tasks': {
+        const res = await this.prisma.task.deleteMany({ where: { userId } });
+        return res.count;
+      }
     }
   }
 

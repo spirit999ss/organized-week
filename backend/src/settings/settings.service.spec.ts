@@ -7,11 +7,7 @@ import { SettingsService } from './settings.service';
 
 describe('SettingsService', () => {
   let service: SettingsService;
-  let prisma: {
-    user: { findUnique: jest.Mock; update: jest.Mock };
-    notification: { deleteMany: jest.Mock };
-    image: { create: jest.Mock; findUnique: jest.Mock; delete: jest.Mock };
-  };
+  let prisma: Record<string, Record<string, jest.Mock>>;
   let auditService: { log: jest.Mock };
   let imageProcessor: { processProfilePicture: jest.Mock };
   let storage: {
@@ -51,15 +47,25 @@ describe('SettingsService', () => {
   };
 
   beforeEach(() => {
-    prisma = {
+    (prisma = {
       user: { findUnique: jest.fn(), update: jest.fn() },
       notification: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      visualGoal: {
+        findMany: jest.fn().mockResolvedValue([]),
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
+      goal: {
+        findMany: jest.fn().mockResolvedValue([]),
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
+      habit: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      task: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
       image: {
         create: jest.fn(),
         findUnique: jest.fn(),
         delete: jest.fn().mockResolvedValue({}),
       },
-    };
+    } as any);
     auditService = { log: jest.fn().mockResolvedValue(undefined) };
     imageProcessor = { processProfilePicture: jest.fn() };
     storage = {
@@ -180,14 +186,30 @@ describe('SettingsService', () => {
       );
     });
 
-    it('returns zero counts for modules not yet implemented', async () => {
+    it('clears goals (cascade to vision + S3), vision, habits and tasks', async () => {
+      prisma.goal.deleteMany.mockResolvedValue({ count: 2 });
+      prisma.visualGoal.findMany.mockResolvedValue([
+        { id: 'vg-1', image: { id: 'img-1', key: 'users/user-id/a.jpg' } },
+      ]);
+      prisma.visualGoal.deleteMany.mockResolvedValue({ count: 1 });
+      prisma.habit.deleteMany.mockResolvedValue({ count: 3 });
+      prisma.task.deleteMany.mockResolvedValue({ count: 1 });
+
       const res = await service.resetData(
         'user-id',
-        { modules: ['goals', 'vision'], confirmation: 'RESET' },
+        { modules: ['goals', 'vision', 'habits', 'tasks'], confirmation: 'RESET' },
         ctx,
       );
-      expect(res.cleared.goals).toBe(0);
-      expect(res.cleared.vision).toBe(0);
+
+      expect(prisma.goal.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-id' } });
+      expect(prisma.visualGoal.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-id' } });
+      expect(prisma.habit.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-id' } });
+      expect(prisma.task.deleteMany).toHaveBeenCalledWith({ where: { userId: 'user-id' } });
+      expect(storage.delete).toHaveBeenCalledWith('users/user-id/a.jpg');
+      expect(res.cleared.goals).toBe(2);
+      expect(res.cleared.vision).toBe(1);
+      expect(res.cleared.habits).toBe(3);
+      expect(res.cleared.tasks).toBe(1);
     });
   });
 
