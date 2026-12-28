@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module';
 import { GoalsModule } from './goals/goals.module';
 import { HabitsModule } from './habits/habits.module';
 import { TasksModule } from './tasks/tasks.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { ImagesModule } from './images/images.module';
 import { VisionModule } from './vision/vision.module';
 import { SettingsModule } from './settings/settings.module';
@@ -31,6 +32,8 @@ import { SharedModule } from './shared/shared.module';
     HabitsModule,
 
     TasksModule,
+
+    NotificationsModule,
   ],
 })
 export class AppModule {}
