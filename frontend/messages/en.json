@@ -194,6 +194,12 @@
         "habits": "Habits",
         "tasks": "Tasks"
       }
+    },
+    "account": {
+      "title": "Account",
+      "emailLabel": "Email",
+      "emailImmutable": "Your email cannot be changed.",
+      "manageLink": "Manage password, active devices, and account deletion"
     }
   },
   "goals": {

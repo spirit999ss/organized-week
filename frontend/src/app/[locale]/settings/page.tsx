@@ -378,7 +378,26 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="space-y-3 rounded border border-red-300 p-4">
+            <section className="space-y-3 rounded border p-4">
+        <h2 className="text-lg font-semibold">{t('account.title')}</h2>
+        <div className="space-y-1 text-sm">
+          <div>
+            <span className="text-neutral-500">{t('account.emailLabel')}:</span>{' '}
+            {settings.email}
+          </div>
+          <p className="text-xs text-neutral-500">
+            {t('account.emailImmutable')}
+          </p>
+        </div>
+        <Link
+          href="/account"
+          className="inline-block rounded border px-3 py-1 text-sm"
+        >
+          {t('account.manageLink')}
+        </Link>
+      </section>
+
+<section className="space-y-3 rounded border border-red-300 p-4">
         <h2 className="text-lg font-semibold text-red-700">
           {t('dataReset.title')}
         </h2>

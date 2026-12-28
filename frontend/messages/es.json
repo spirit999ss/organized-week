@@ -194,6 +194,12 @@
         "habits": "Hábitos",
         "tasks": "Tareas"
       }
+    },
+    "account": {
+      "title": "Cuenta",
+      "emailLabel": "Correo electrónico",
+      "emailImmutable": "Tu correo no se puede cambiar.",
+      "manageLink": "Gestionar contraseña, dispositivos activos y eliminación de cuenta"
     }
   },
   "goals": {
