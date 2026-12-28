@@ -538,5 +538,50 @@
       "SECURITY_PASSWORD_RESET": "Password reset",
       "SECURITY_NEW_DEVICE_LOGIN": "New device login"
     }
+  },
+  "nav": {
+    "home": "Home",
+    "goals": "Goals",
+    "vision": "Vision",
+    "habits": "Habits",
+    "tasks": "Tasks",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "account": "Account",
+    "language": "Language",
+    "logout": "Logout",
+    "menu": "Menu",
+    "titles": {
+      "goalNew": "New goal",
+      "goalDetail": "Goal",
+      "visionNew": "New visual goal",
+      "visionDetail": "Visual goal",
+      "habitNew": "New habit",
+      "habitDetail": "Habit",
+      "taskNew": "New task",
+      "taskDetail": "Task"
+    }
+  },
+  "home": {
+    "greeting": "Hello, {name}",
+    "subtitle": "Here's a quick overview of your week.",
+    "stats": {
+      "goals": "Goals progress",
+      "habits": "Habits progress",
+      "tasks": "Tasks pending",
+      "unread": "Unread notifications"
+    },
+    "sections": {
+      "upcomingGoals": "Upcoming goals",
+      "todayTasks": "Tasks today",
+      "todayHabits": "Habits today"
+    },
+    "empty": {
+      "upcomingGoals": "No upcoming goals",
+      "todayTasks": "No tasks scheduled for today",
+      "todayHabits": "No habits scheduled for today"
+    },
+    "viewAll": "View all",
+    "loading": "Loading..."
   }
 }
