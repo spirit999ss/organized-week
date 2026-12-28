@@ -91,7 +91,8 @@
       "goalsCta": "Metas",
       "visionCta": "Tablero",
       "habitsCta": "Hábitos",
-      "tasksCta": "Tareas"
+      "tasksCta": "Tareas",
+      "notificationsCta": "Notificaciones"
     }
   },
   "account": {
@@ -142,7 +143,8 @@
     "settingsLink": "Configuración",
     "visionLink": "Tablero",
     "habitsLink": "Hábitos",
-    "tasksLink": "Tareas"
+    "tasksLink": "Tareas",
+    "notificationsLink": "Notificaciones"
   },
   "settings": {
     "title": "Configuración",
@@ -503,6 +505,32 @@
         "notFound": "Tarea no encontrada",
         "unknown": "Algo salió mal. Intenta de nuevo."
       }
+    }
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "loading": "Cargando...",
+    "empty": "Aún no tienes notificaciones.",
+    "markAllRead": "Marcar todas como leídas",
+    "markingAllRead": "Marcando...",
+    "markRead": "Marcar como leída",
+    "delete": "Eliminar",
+    "deleting": "Eliminando...",
+    "unread": "Sin leer",
+    "read": "Leída",
+    "filter": {
+      "all": "Todas",
+      "unreadOnly": "Solo sin leer"
+    },
+    "loadMore": "Cargar más",
+    "loadingMore": "Cargando...",
+    "type": {
+      "GOAL_COMPLETED": "Meta completada",
+      "GOAL_DEADLINE_APPROACHING": "Meta próxima a vencer",
+      "GOAL_OVERDUE": "Meta vencida",
+      "SECURITY_PASSWORD_CHANGED": "Contraseña cambiada",
+      "SECURITY_PASSWORD_RESET": "Contraseña restablecida",
+      "SECURITY_NEW_DEVICE_LOGIN": "Inicio de sesión en nuevo dispositivo"
     }
   }
 }

@@ -18,7 +18,8 @@ export default function HomePage({
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-      <div className="absolute right-4 top-4">
+      <div className="absolute right-4 top-4 flex items-center gap-3">
+        <NotificationsBell />
         <LocaleSwitcher />
       </div>
       <h1 className="text-4xl font-bold">{t('name')}</h1>
