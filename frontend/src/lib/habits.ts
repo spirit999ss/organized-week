@@ -68,16 +68,17 @@ export interface UpdateHabitInput {
   mandatory?: boolean;
 }
 
-function qs(params: { cursor?: string; includeArchived?: boolean }): string {
+function qs(params: { cursor?: string; includeArchived?: boolean; limit?: number }): string {
   const p = new URLSearchParams();
   if (params.cursor) p.set('cursor', params.cursor);
   if (params.includeArchived) p.set('includeArchived', 'true');
+  if (params.limit) p.set('limit', String(params.limit));
   const s = p.toString();
   return s ? '?' + s : '';
 }
 
 export const habitsApi = {
-  list: (params: { cursor?: string; includeArchived?: boolean } = {}) =>
+  list: (params: { cursor?: string; includeArchived?: boolean; limit?: number } = {}) =>
     apiFetchFull<HabitListResponse>('/habits' + qs(params)),
 
   statistics: () => apiFetch<HabitStats>('/habits/statistics'),

@@ -538,5 +538,50 @@
       "SECURITY_PASSWORD_RESET": "Contraseña restablecida",
       "SECURITY_NEW_DEVICE_LOGIN": "Inicio de sesión en nuevo dispositivo"
     }
+  },
+  "nav": {
+    "home": "Inicio",
+    "goals": "Metas",
+    "vision": "Visión",
+    "habits": "Hábitos",
+    "tasks": "Tareas",
+    "notifications": "Notificaciones",
+    "settings": "Configuración",
+    "account": "Cuenta",
+    "language": "Idioma",
+    "logout": "Cerrar sesión",
+    "menu": "Menú",
+    "titles": {
+      "goalNew": "Nueva meta",
+      "goalDetail": "Meta",
+      "visionNew": "Nueva meta visual",
+      "visionDetail": "Meta visual",
+      "habitNew": "Nuevo hábito",
+      "habitDetail": "Hábito",
+      "taskNew": "Nueva tarea",
+      "taskDetail": "Tarea"
+    }
+  },
+  "home": {
+    "greeting": "Hola, {name}",
+    "subtitle": "Aquí tienes un resumen de tu semana.",
+    "stats": {
+      "goals": "Progreso de metas",
+      "habits": "Progreso de hábitos",
+      "tasks": "Tareas pendientes",
+      "unread": "Notificaciones sin leer"
+    },
+    "sections": {
+      "upcomingGoals": "Próximas metas",
+      "todayTasks": "Tareas de hoy",
+      "todayHabits": "Hábitos de hoy"
+    },
+    "empty": {
+      "upcomingGoals": "Sin metas próximas",
+      "todayTasks": "Sin tareas para hoy",
+      "todayHabits": "Sin hábitos para hoy"
+    },
+    "viewAll": "Ver todas",
+    "loading": "Cargando..."
   }
 }
