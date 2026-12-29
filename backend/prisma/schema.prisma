@@ -319,3 +319,12 @@ model TaskSubtask {
   @@index([taskId], name: "ix_task_subtasks_task_id")
   @@map("task_subtasks")
 }
+model RateLimitHit {
+  key       String   @id @db.VarChar(255)
+  hits      Int      @default(0)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([expiresAt], name: "ix_rate_limit_hits_expires_at")
+  @@map("rate_limit_hits")
+}

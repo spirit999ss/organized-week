@@ -9,6 +9,7 @@ describe('JobsService', () => {
     session: { updateMany: jest.Mock; deleteMany: jest.Mock };
     goal: { findMany: jest.Mock };
     task: { updateMany: jest.Mock };
+    rateLimitHit: { deleteMany: jest.Mock };
   };
   let notificationService: { create: jest.Mock };
 
@@ -24,6 +25,7 @@ describe('JobsService', () => {
       },
       goal: { findMany: jest.fn().mockResolvedValue([]) },
       task: { updateMany: jest.fn().mockResolvedValue({ count: 0 }) },
+      rateLimitHit: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }) },
     };
     notificationService = { create: jest.fn().mockResolvedValue(undefined) };
     service = new JobsService(
@@ -117,5 +119,13 @@ describe('JobsService', () => {
         data: expect.objectContaining({ scheduledDate: expect.any(Date) }),
       }),
     );
+  });
+
+  it('cleanupRateLimitHits deletes expired entries', async () => {
+    prisma.rateLimitHit.deleteMany.mockResolvedValue({ count: 5 });
+    await service.cleanupRateLimitHits();
+    expect(prisma.rateLimitHit.deleteMany).toHaveBeenCalledWith({
+      where: { expiresAt: { lt: expect.any(Date) } },
+    });
   });
 });

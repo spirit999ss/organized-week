@@ -23,6 +23,7 @@ import { RegisterDto } from './dto/register.dto';
 import { ResendVerificationDto } from './dto/resend-verification.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { VerifyEmailDto } from './dto/verify-email.dto';
+import { Throttle } from '@nestjs/throttler';
 import { AuthGuard } from './guards/auth.guard';
 import type { AuthenticatedRequest, AuthenticatedUser } from './types/authenticated-request.type';
 
@@ -36,6 +37,7 @@ export class AuthController {
     private readonly cookieService: SessionCookieService,
   ) {}
 
+  @Throttle({ default: { limit: 20, ttl: 900_000 } })
   @Post('register')
   async register(@Body() dto: RegisterDto, @Req() req: Request) {
     const user = await this.authService.register(dto, this.contextFromRequest(req));
@@ -158,6 +160,7 @@ export class AuthController {
     await this.authService.disconnectSession(req.user.id, id, this.contextFromRequest(req));
   }
 
+  @Throttle({ default: { limit: 3, ttl: 3_600_000 } })
   @Post('account/delete')
   @HttpCode(204)
   @UseGuards(AuthGuard)
