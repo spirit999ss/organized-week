@@ -7,6 +7,7 @@ import type { AuthenticatedRequest } from '../auth/types/authenticated-request.t
 import { ResetDataDto } from './dto/reset-data.dto';
 import { UpdateAvatarDto } from './dto/update-avatar.dto';
 import { UpdatePreferencesDto } from './dto/update-preferences.dto';
+import { Throttle } from '@nestjs/throttler';
 import { SettingsService } from './settings.service';
 
 @Controller('settings')
@@ -36,6 +37,7 @@ export class SettingsController {
     return { data: settings };
   }
 
+  @Throttle({ default: { limit: 5, ttl: 3_600_000 } })
   @Post('reset')
   @HttpCode(200)
   async resetData(@Body() dto: ResetDataDto, @Req() req: AuthenticatedRequest) {
@@ -43,6 +45,7 @@ export class SettingsController {
     return { data: result };
   }
 
+  @Throttle({ default: { limit: 30, ttl: 3_600_000 } })
   @Post('profile/picture')
   @HttpCode(200)
   @UseInterceptors(

@@ -131,4 +131,14 @@ export class JobsService {
     }
     if (moved > 0) this.logger.log(`Rescheduled ${moved} overdue tasks`);
   }
+
+  @Cron(CronExpression.EVERY_HOUR)
+  async cleanupRateLimitHits(): Promise<void> {
+    const result = await this.prisma.rateLimitHit.deleteMany({
+      where: { expiresAt: { lt: new Date() } },
+    });
+    if (result.count > 0) {
+      this.logger.log(`Cleaned up ${result.count} expired rate limit hits`);
+    }
+  }
 }

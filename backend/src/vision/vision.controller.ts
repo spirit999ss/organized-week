@@ -23,6 +23,7 @@ import type { AuthenticatedRequest } from '../auth/types/authenticated-request.t
 import { CreateVisualGoalDto } from './dto/create-visual-goal.dto';
 import { ListVisualGoalsDto } from './dto/list-visual-goals.dto';
 import { UpdateVisualGoalDto } from './dto/update-visual-goal.dto';
+import { Throttle } from '@nestjs/throttler';
 import { VisionService } from './vision.service';
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
@@ -32,6 +33,7 @@ const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export class VisionController {
   constructor(private readonly visionService: VisionService) {}
 
+  @Throttle({ default: { limit: 30, ttl: 3_600_000 } })
   @Post()
   @UseInterceptors(
     FileInterceptor('file', {
