@@ -196,7 +196,11 @@ describe('VisionService', () => {
             userId: 'user-id',
             goal: { status: { not: 'COMPLETED' } },
           }),
-          orderBy: [{ goal: { progress: 'desc' } }, { createdAt: 'desc' }],
+          orderBy: [
+            { goal: { status: 'desc' } },
+            { goal: { progress: 'desc' } },
+            { createdAt: 'desc' },
+          ],
         }),
       );
       expect(result.data).toHaveLength(1);
