@@ -374,15 +374,7 @@
       "PARTIALLY_COMPLETED": "Parcial",
       "NONE": "Sin marcar"
     },
-    "weekdaysShort": [
-      "Dom",
-      "Lun",
-      "Mar",
-      "Mié",
-      "Jue",
-      "Vie",
-      "Sáb"
-    ],
+    "weekdaysShort": ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
     "mandatory": "Obligatorio",
     "form": {
       "title": "Nuevo hábito",

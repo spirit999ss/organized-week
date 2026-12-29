@@ -29,8 +29,7 @@ export default function NotificationsPage(){
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">{t('title')}</h1>
       <div className="flex flex-wrap gap-3 text-sm">
-        <Link href="/" className="underline">←</Link>
-        {unreadCount>0 && (<button type="button" onClick={markAll} disabled={bulkBusy} className="rounded border px-3 py-1 text-sm disabled:opacity-50">{bulkBusy?t('markingAllRead'):t('markAllRead')}</button>)}
+{unreadCount>0 && (<button type="button" onClick={markAll} disabled={bulkBusy} className="rounded border px-3 py-1 text-sm disabled:opacity-50">{bulkBusy?t('markingAllRead'):t('markAllRead')}</button>)}
       </div>
     </div>
     <div className="flex flex-wrap gap-2">

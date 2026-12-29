@@ -21,7 +21,7 @@ model User {
   emailVerifiedAt          DateTime? @map("email_verified_at") @db.Timestamptz(6)
   status                   String    @default("UNVERIFIED") @db.VarChar(20)
   languagePreference       String?   @map("language_preference") @db.VarChar(5)
-  themePreference          String    @default("light") @map("theme_preference") @db.VarChar(10)
+  themePreference          String    @default("dark") @map("theme_preference") @db.VarChar(10)
   timezone                 String?   @db.VarChar(64)
   notificationsOptional    Boolean   @default(true) @map("notifications_optional_enabled")
   pushNotificationsEnabled Boolean   @default(true) @map("push_notifications_enabled")

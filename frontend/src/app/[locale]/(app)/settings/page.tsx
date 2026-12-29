@@ -229,13 +229,7 @@ export default function SettingsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex gap-3 text-sm">
-          <Link href="/" className="underline">
-            {t('home')}
-          </Link>
-          <Link href="/account" className="underline">
-            {t('accountLink')}
-          </Link>
-        </div>
+</div>
       </div>
 
       <section className="space-y-3 rounded border p-4">
@@ -389,13 +383,7 @@ export default function SettingsPage() {
             {t('account.emailImmutable')}
           </p>
         </div>
-        <Link
-          href="/account"
-          className="inline-block rounded border px-3 py-1 text-sm"
-        >
-          {t('account.manageLink')}
-        </Link>
-      </section>
+</section>
 
 <section className="space-y-3 rounded border border-red-300 p-4">
         <h2 className="text-lg font-semibold text-red-700">

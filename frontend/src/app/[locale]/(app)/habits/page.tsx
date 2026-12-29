@@ -74,8 +74,7 @@ export default function HabitsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex flex-wrap gap-3 text-sm">
-          <Link href="/" className="underline">{t('home')}</Link>
-          <Link href="/habits/new" className="rounded bg-neutral-900 px-3 py-1 text-white">
+<Link href="/habits/new" className="rounded bg-neutral-900 px-3 py-1 text-white">
             {t('newHabit')}
           </Link>
         </div>

@@ -230,7 +230,7 @@
       "COMPLETED": "Completed"
     },
     "filter": {
-      "label": "Filter by priority",
+      "label": "Filter by priority ",
       "all": "All"
     },
     "form": {
@@ -374,15 +374,7 @@
       "PARTIALLY_COMPLETED": "Partial",
       "NONE": "Not marked"
     },
-    "weekdaysShort": [
-      "Sun",
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat"
-    ],
+    "weekdaysShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
     "mandatory": "Mandatory",
     "form": {
       "title": "New habit",
