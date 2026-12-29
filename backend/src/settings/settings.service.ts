@@ -309,7 +309,7 @@ export class SettingsService {
         user.languagePreference === 'es' || user.languagePreference === 'en'
           ? user.languagePreference
           : null,
-      themePreference: user.themePreference === 'dark' ? 'dark' : 'light',
+      themePreference: user.themePreference === 'light' ? 'light' : 'dark',
       timezone: user.timezone,
       notificationsOptional: user.notificationsOptional,
       pushNotificationsEnabled: user.pushNotificationsEnabled,
