@@ -124,33 +124,7 @@ export default function AccountPage() {
     <main className="mx-auto max-w-2xl space-y-8 p-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
-        <div className="flex flex-wrap gap-3">
-          <Link href="/" className="text-sm underline">
-            {t('home')}
-          </Link>
-          <Link href="/goals" className="text-sm underline">
-            {t('goalsLink')}
-          </Link>
-          <Link href="/vision" className="text-sm underline">
-            {t('visionLink')}
-          </Link>
-          <Link href="/habits" className="text-sm underline">
-            {t('habitsLink')}
-          </Link>
-          <Link href="/tasks" className="text-sm underline">
-            {t('tasksLink')}
-          </Link>
-          <Link href="/settings" className="text-sm underline">
-            {t('settingsLink')}
-          </Link>
-          <button
-            type="button"
-            onClick={onLogout}
-            className="rounded border px-3 py-1 text-sm"
-          >
-            {t('logout')}
-          </button>
-        </div>
+
       </div>
 
       <section className="space-y-2 rounded border p-4">

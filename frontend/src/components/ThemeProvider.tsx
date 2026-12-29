@@ -18,7 +18,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // When user preference changes (or user logs in), sync DOM + localStorage.
   useEffect(() => {
     if (!user) return;
-    const theme = user.themePreference === 'dark' ? 'dark' : 'light';
+    const theme = user.themePreference === 'light' ? 'light' : 'dark';
     window.localStorage.setItem(STORAGE_KEY, theme);
     if (theme === 'dark') document.documentElement.classList.add('dark');
     else document.documentElement.classList.remove('dark');

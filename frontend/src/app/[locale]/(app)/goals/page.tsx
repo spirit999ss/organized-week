@@ -111,8 +111,7 @@ export default function GoalsListPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{t('title')}</h1>
         <div className="flex flex-wrap gap-3 text-sm">
-          <Link href="/" className="underline">{t('home')}</Link>
-          <Link
+<Link
             href="/goals/new"
             className="rounded bg-neutral-900 px-3 py-1 text-white"
           >
