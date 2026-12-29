@@ -254,6 +254,22 @@ export class HabitsService {
       });
     }
 
+    const habitStart = dateOnlyUTC(habit.startDate);
+    if (date.getTime() < habitStart.getTime()) {
+      throw new BadRequestException({
+        code: 'DATE_BEFORE_START',
+        message: 'Cannot record a date before the habit start date',
+      });
+    }
+
+    const weekday = date.getUTCDay();
+    if (!habit.scheduledWeekdays.includes(weekday)) {
+      throw new BadRequestException({
+        code: 'UNSCHEDULED_WEEKDAY',
+        message: 'This date is not a scheduled weekday for this habit',
+      });
+    }
+
     await this.prisma.habitRecord.upsert({
       where: { uq_habit_records_habit_date: { habitId, date } },
       update: { status: dto.status },

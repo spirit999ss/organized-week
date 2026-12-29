@@ -147,6 +147,25 @@ export class TasksService {
     const sch = dUTC(scheduledDateStr);
     if (Number.isNaN(sch.getTime())) {
       throw new BadRequestException({ code: 'INVALID_DATE', message: 'Invalid date' });
+
+      const userRow = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { timezone: true },
+      });
+      const userTz = userRow?.timezone || 'UTC';
+      const todayLocalStr = new Intl.DateTimeFormat('en-CA', {
+        timeZone: userTz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).format(new Date());
+      const todayLocal = dUTC(todayLocalStr);
+      if (sch.getTime() < todayLocal.getTime()) {
+        throw new BadRequestException({
+          code: 'PAST_DATE_NOT_ALLOWED',
+          message: 'Cannot reprogram to a date in the past',
+        });
+      }
     }
     await this.prisma.task.update({ where: { id }, data: { scheduledDate: sch } });
     await this.auditService.log({

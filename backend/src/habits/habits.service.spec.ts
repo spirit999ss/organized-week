@@ -223,6 +223,32 @@ describe('HabitsService', () => {
         NotFoundException,
       );
     });
+
+    it('rejects date before habit startDate', async () => {
+      prisma.habit.findFirst.mockResolvedValue(baseHabit());
+      await expect(
+        service.upsertRecord(
+          'user-id',
+          'habit-1',
+          { date: '2026-11-15', status: 'COMPLETED' },
+          ctx,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.habitRecord.upsert).not.toHaveBeenCalled();
+    });
+
+    it('rejects date on an unscheduled weekday', async () => {
+      prisma.habit.findFirst.mockResolvedValue(baseHabit());
+      await expect(
+        service.upsertRecord(
+          'user-id',
+          'habit-1',
+          { date: '2026-12-03', status: 'COMPLETED' },
+          ctx,
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(prisma.habitRecord.upsert).not.toHaveBeenCalled();
+    });
   });
 
   describe('archive', () => {
@@ -275,7 +301,7 @@ describe('HabitsService', () => {
       const result = await service.upsertRecord(
         'user-id',
         'habit-1',
-        { date: '2020-01-01', status: 'COMPLETED' },
+        { date: '2026-12-02', status: 'COMPLETED' },
         ctx,
       );
 
@@ -284,7 +310,7 @@ describe('HabitsService', () => {
           where: {
             uq_habit_records_habit_date: {
               habitId: 'habit-1',
-              date: new Date('2020-01-01T00:00:00.000Z'),
+              date: new Date('2026-12-02T00:00:00.000Z'),
             },
           },
           update: { status: 'COMPLETED' },
@@ -325,7 +351,7 @@ describe('HabitsService', () => {
     it('throws when habit not found', async () => {
       prisma.habit.findFirst.mockResolvedValue(null);
       await expect(
-        service.upsertRecord('user-id', 'nope', { date: '2020-01-01', status: 'COMPLETED' }, ctx),
+        service.upsertRecord('user-id', 'nope', { date: '2026-12-02', status: 'COMPLETED' }, ctx),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });
@@ -333,11 +359,11 @@ describe('HabitsService', () => {
   describe('deleteRecord', () => {
     it('deletes a record for the given date', async () => {
       prisma.habit.findFirst.mockResolvedValue(baseHabit());
-      await service.deleteRecord('user-id', 'habit-1', '2020-01-01', ctx);
+      await service.deleteRecord('user-id', 'habit-1', '2026-12-02', ctx);
       expect(prisma.habitRecord.deleteMany).toHaveBeenCalledWith({
         where: {
           habitId: 'habit-1',
-          date: new Date('2020-01-01T00:00:00.000Z'),
+          date: new Date('2026-12-02T00:00:00.000Z'),
         },
       });
       expect(auditService.log).toHaveBeenCalledWith(
@@ -355,7 +381,7 @@ describe('HabitsService', () => {
     it('throws when habit not found', async () => {
       prisma.habit.findFirst.mockResolvedValue(null);
       await expect(
-        service.deleteRecord('user-id', 'nope', '2020-01-01', ctx),
+        service.deleteRecord('user-id', 'nope', '2026-12-02', ctx),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
   });

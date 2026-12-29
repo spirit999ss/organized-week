@@ -110,7 +110,13 @@ export class VisionService {
         this.prisma.visualGoal.findMany({
           where,
           include: { goal: true, image: true },
-          orderBy: [{ goal: { progress: 'desc' } }, { createdAt: 'desc' }],
+          // Alphabetical DESC on status: 'NOT_STARTED' > 'IN_PROGRESS' > 'COMPLETED'
+          // matches spec §3.7.5 (NOT_STARTED first, IN_PROGRESS, then COMPLETED).
+          orderBy: [
+            { goal: { status: 'desc' } },
+            { goal: { progress: 'desc' } },
+            { createdAt: 'desc' },
+          ],
           take: limit + 1,
           ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
         }),
