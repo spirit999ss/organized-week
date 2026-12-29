@@ -174,7 +174,12 @@
     "appearance": {
       "title": "Appearance",
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "fontSizeTitle": "Font size",
+      "fontSmall": "Small",
+      "fontMedium": "Medium",
+      "fontLarge": "Large",
+      "highContrast": "High contrast"
     },
     "dataReset": {
       "title": "Reset data",
@@ -374,7 +379,15 @@
       "PARTIALLY_COMPLETED": "Partial",
       "NONE": "Not marked"
     },
-    "weekdaysShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "weekdaysShort": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
     "mandatory": "Mandatory",
     "form": {
       "title": "New habit",

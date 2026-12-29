@@ -9,6 +9,7 @@ import {
   settingsApi,
   type SettingsData,
 } from '../../../../lib/settings';
+import { usePreferences, type FontSize } from '../../../../components/usePreferences';
 
 const PREDEFINED_AVATARS = [
   'avatar-01',
@@ -36,6 +37,7 @@ export default function SettingsPage() {
   const locale = useLocale() as 'en' | 'es';
   const router = useRouter();
   const { user, loading, setUser } = useAuth();
+  const { fontSize, highContrast, setFontSize, setHighContrast } = usePreferences();
 
   const [settings, setSettings] = useState<SettingsData | null>(null);
   const [loadingSettings, setLoadingSettings] = useState(true);
@@ -370,6 +372,32 @@ export default function SettingsPage() {
             </button>
           ))}
         </div>
+              <div className="space-y-2 pt-2">
+          <p className="text-sm font-medium">{t('appearance.fontSizeTitle')}</p>
+          <div className="flex gap-2">
+            {(['sm', 'md', 'lg'] as FontSize[]).map((fs) => (
+              <button
+                key={fs}
+                type="button"
+                onClick={() => setFontSize(fs)}
+                className={
+                  'rounded border px-4 py-2 text-sm ' +
+                  (fontSize === fs ? 'bg-neutral-900 text-white' : '')
+                }
+              >
+                {fs === 'sm' ? t('appearance.fontSmall') : fs === 'md' ? t('appearance.fontMedium') : t('appearance.fontLarge')}
+              </button>
+            ))}
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-sm pt-2">
+          <input
+            type="checkbox"
+            checked={highContrast}
+            onChange={(e) => setHighContrast(e.target.checked)}
+          />
+          {t('appearance.highContrast')}
+        </label>
       </section>
 
             <section className="space-y-3 rounded border p-4">
