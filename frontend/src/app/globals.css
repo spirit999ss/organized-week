@@ -31,3 +31,63 @@ body {
   color: #737373;
   opacity: 1;
 }
+
+
+/* ---------- NFR-021: adjustable font size (rem-based scaling) ---------- */
+:root { font-size: 16px; }
+html[data-fontsize="md"] { font-size: 18px; }
+html[data-fontsize="lg"] { font-size: 20px; }
+
+/* ---------- NFR-021: high-contrast mode ---------- */
+html.hc.dark {
+  color-scheme: dark;
+}
+html.hc.dark body,
+html.hc.dark header,
+html.hc.dark aside,
+html.hc.dark main,
+html.hc.dark section,
+html.hc.dark div,
+html.hc.dark nav {
+  background-color: #000 !important;
+  color: #fff !important;
+}
+html.hc.dark input,
+html.hc.dark textarea,
+html.hc.dark select {
+  background-color: #000 !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  border-width: 2px !important;
+}
+html.hc.dark button,
+html.hc.dark a {
+  border-color: #fff !important;
+}
+html.hc.dark a { color: #facc15 !important; text-decoration: underline !important; }
+html.hc.dark *:focus { outline: 3px solid #facc15 !important; outline-offset: 2px !important; }
+
+html.hc:not(.dark) body,
+html.hc:not(.dark) header,
+html.hc:not(.dark) aside,
+html.hc:not(.dark) main,
+html.hc:not(.dark) section,
+html.hc:not(.dark) div,
+html.hc:not(.dark) nav {
+  background-color: #fff !important;
+  color: #000 !important;
+}
+html.hc:not(.dark) input,
+html.hc:not(.dark) textarea,
+html.hc:not(.dark) select {
+  background-color: #fff !important;
+  color: #000 !important;
+  border-color: #000 !important;
+  border-width: 2px !important;
+}
+html.hc:not(.dark) button,
+html.hc:not(.dark) a {
+  border-color: #000 !important;
+}
+html.hc:not(.dark) a { color: #1d4ed8 !important; text-decoration: underline !important; }
+html.hc:not(.dark) *:focus { outline: 3px solid #1d4ed8 !important; outline-offset: 2px !important; }
